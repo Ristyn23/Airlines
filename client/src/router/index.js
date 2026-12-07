@@ -1,5 +1,6 @@
 import LoginPage from '@/pages/LoginPage.vue'
 import MainPage from '@/pages/MainPage.vue'
+import ClientsPage from '@/pages/ClientsPage.vue'
 import { createRouter, createWebHistory } from 'vue-router'
 
 const router = createRouter({
@@ -14,6 +15,10 @@ const router = createRouter({
     {
       path: "/login",
       component: LoginPage
+    },
+    {
+      path: "/clients",
+      component: ClientsPage
     }
   ],
 })

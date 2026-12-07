@@ -1,3 +1,4 @@
+
 <script setup>
 import useProfileStore from '@/stores/profileStore';
 import { storeToRefs } from 'pinia';
@@ -29,13 +30,16 @@ async function onLogoutButtonClick() {
                         <router-link class="nav-link" to="/">Home</router-link>
                     </li>
                     <li class="nav-item">
+                        <router-link class="nav-link" to="/clients">Клиенты</router-link>
+                    </li>
+                    <li class="nav-item">
                         <router-link class="nav-link" to="/login">Login</router-link>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/admin">Admin</a>
                     </li>
                 </ul>
-                <div  role="search">
+                <div role="search">
                     Авторизован: {{ userName }}
                     <button v-if="isAuthenticated" class="btn btn-outline-success" @click="onLogoutButtonClick">
                         Выйти

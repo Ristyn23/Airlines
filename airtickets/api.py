@@ -1,7 +1,9 @@
+
 from rest_framework.viewsets import GenericViewSet
 from rest_framework import mixins
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework import pagination
 
 from django.contrib.auth.models import User
 from django.contrib.auth import logout as django_logout
@@ -9,14 +11,15 @@ from django.contrib.auth import login as django_login
 from django.contrib.auth import authenticate
 
 from airtickets.models import Aeroport, Flight, Plane, Seat, Ticket, Profile
-from airtickets.serializers import AeroportSerializer, FlightSerializer, PlaneSerializer, SeatSerializer, TicketSerializer
+from airtickets.serializers import AeroportSerializer, FlightSerializer, PlaneSerializer, SeatSerializer, TicketSerializer, ClientSerializer
+
 
 class AeroportViewSet(
-    mixins.CreateModelMixin, 
-    mixins.DestroyModelMixin, 
-    mixins.RetrieveModelMixin, 
-    mixins.UpdateModelMixin, 
-    mixins.ListModelMixin, 
+    mixins.CreateModelMixin,
+    mixins.DestroyModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.ListModelMixin,
     GenericViewSet
 ):
     queryset = Aeroport.objects.all()
@@ -24,11 +27,11 @@ class AeroportViewSet(
 
 
 class FlightViewSet(
-    mixins.CreateModelMixin, 
-    mixins.DestroyModelMixin, 
-    mixins.RetrieveModelMixin, 
-    mixins.UpdateModelMixin, 
-    mixins.ListModelMixin, 
+    mixins.CreateModelMixin,
+    mixins.DestroyModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.ListModelMixin,
     GenericViewSet
 ):
     queryset = Flight.objects.all()
@@ -36,11 +39,11 @@ class FlightViewSet(
 
 
 class PlaneViewSet(
-    mixins.CreateModelMixin, 
-    mixins.DestroyModelMixin, 
-    mixins.RetrieveModelMixin, 
-    mixins.UpdateModelMixin, 
-    mixins.ListModelMixin, 
+    mixins.CreateModelMixin,
+    mixins.DestroyModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.ListModelMixin,
     GenericViewSet
 ):
     queryset = Plane.objects.all()
@@ -48,11 +51,11 @@ class PlaneViewSet(
 
 
 class SeatViewSet(
-    mixins.CreateModelMixin, 
-    mixins.DestroyModelMixin, 
-    mixins.RetrieveModelMixin, 
-    mixins.UpdateModelMixin, 
-    mixins.ListModelMixin, 
+    mixins.CreateModelMixin,
+    mixins.DestroyModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.ListModelMixin,
     GenericViewSet
 ):
     queryset = Seat.objects.all()
@@ -60,16 +63,25 @@ class SeatViewSet(
 
 
 class TicketViewSet(
-    mixins.CreateModelMixin, 
-    mixins.DestroyModelMixin, 
-    mixins.RetrieveModelMixin, 
-    mixins.UpdateModelMixin, 
-    mixins.ListModelMixin, 
+    mixins.CreateModelMixin,
+    mixins.DestroyModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.ListModelMixin,
     GenericViewSet
 ):
     queryset = Ticket.objects.all()
     serializer_class = TicketSerializer
 
+
+class ClientViewSet(
+    mixins.ListModelMixin,
+    GenericViewSet
+):
+    queryset = User.objects.filter(profile__role=Profile.Role.client)\
+        .select_related('profile')
+    serializer_class = ClientSerializer
+    pagination_class = pagination.PageNumberPagination
 
 
 class ProfileViewSet(GenericViewSet):
