@@ -33,6 +33,31 @@ async function onLogoutButtonClick() {
                         <router-link class="nav-link" to="/clients">Клиенты</router-link>
                     </li>
                     <li class="nav-item">
+                        <router-link class="nav-link" to="/planes">
+                            Самолёты
+                        </router-link>
+                    </li>
+                    <li class="nav-item">
+                        <router-link class="nav-link" to="/seats">
+                            Места
+                        </router-link>
+                    </li>
+                    <li class="nav-item">
+                        <router-link class="nav-link" to="/tickets">
+                            Билеты
+                        </router-link>
+                    </li>
+                    <li class="nav-item">
+                        <router-link class="nav-link" to="/flights">
+                            Рейсы
+                        </router-link>
+                    </li>
+                    <li class="nav-item">
+                        <router-link class="nav-link" to="/aeroports">
+                            Аэропорты
+                        </router-link>
+                    </li>
+                    <li class="nav-item">
                         <router-link class="nav-link" to="/login">Login</router-link>
                     </li>
                     <li class="nav-item">

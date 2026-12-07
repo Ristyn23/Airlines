@@ -1,6 +1,12 @@
 import LoginPage from '@/pages/LoginPage.vue'
 import MainPage from '@/pages/MainPage.vue'
 import ClientsPage from '@/pages/ClientsPage.vue'
+import PlanesPage from '@/pages/PlanesPage.vue'
+import FlightsPage from '@/pages/FlightsPage.vue'
+import SeatsPage from '@/pages/SeatsPage.vue'
+import TicketPage from '@/pages/TicketPage.vue'
+import AeroportPage from '@/pages/AeroportPage.vue'
+
 import { createRouter, createWebHistory } from 'vue-router'
 
 const router = createRouter({
@@ -19,6 +25,26 @@ const router = createRouter({
     {
       path: "/clients",
       component: ClientsPage
+    },
+    {
+    path: "/planes",
+    component: PlanesPage
+    },
+    {
+    path: "/seats",
+    component: SeatsPage
+    },
+    {
+    path: "/flights",
+    component: FlightsPage
+    },
+    {
+    path: "/tickets",
+    component: TicketPage
+    },
+    {
+    path: "/aeroports",
+    component: AeroportPage
     }
   ],
 })

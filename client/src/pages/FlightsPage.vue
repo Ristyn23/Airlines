@@ -1,0 +1,378 @@
+
+<script setup>
+import { ref, onBeforeMount } from 'vue';
+import axios from 'axios';
+
+const flights = ref([]);
+const aeroports = ref([]);
+const planes = ref([]);
+const flightToAdd = ref({});
+const flightToEdit = ref({});
+
+async function fetchFlights() {
+    const r = await axios.get('/api/flights/');
+    flights.value = r.data;
+}
+
+async function fetchAeroports() {
+    const r = await axios.get('/api/aeroports/');
+    aeroports.value = r.data;
+}
+
+async function fetchPlanes() {
+    const r = await axios.get('/api/planes/');
+    planes.value = r.data;
+}
+
+async function onFlightAdd() {
+    await axios.post('/api/flights/', {
+        ...flightToAdd.value,
+    });
+    flightToAdd.value = {};
+    await fetchFlights();
+}
+
+async function onRemoveClick(flight) {
+    await axios.delete(`/api/flights/${flight.id}/`);
+    await fetchFlights();
+}
+
+async function onFlightEditClick(flight) {
+    flightToEdit.value = { ...flight };
+}
+
+async function onUpdateFlight() {
+    await axios.put(`/api/flights/${flightToEdit.value.id}/`, {
+        ...flightToEdit.value,
+    });
+    await fetchFlights();
+}
+
+onBeforeMount(() => {
+    fetchFlights();
+    fetchAeroports();
+    fetchPlanes();
+})
+</script>
+
+<template>
+    <div class="container mt-4">
+        <h2>Рейсы</h2>
+
+        <form @submit.prevent.stop="onFlightAdd">
+            <div class="row g-2 mb-3">
+                <div class="col">
+                    <div class="form-floating">
+                        <input
+                            type="text"
+                            class="form-control"
+                            v-model="flightToAdd.number"
+                            required
+                        />
+                        <label>Номер рейса</label>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="form-floating">
+                        <input
+                            type="date"
+                            class="form-control"
+                            v-model="flightToAdd.depature_date"
+                            required
+                        />
+                        <label>Дата вылета</label>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="form-floating">
+                        <input
+                            type="time"
+                            class="form-control"
+                            v-model="flightToAdd.depature_time"
+                            required
+                        />
+                        <label>Время вылета</label>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="form-floating">
+                        <input
+                            type="date"
+                            class="form-control"
+                            v-model="flightToAdd.arrival_date"
+                            required
+                        />
+                        <label>Дата прибытия</label>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="form-floating">
+                        <input
+                            type="time"
+                            class="form-control"
+                            v-model="flightToAdd.arrival_time"
+                            required
+                        />
+                        <label>Время прибытия</label>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="form-floating">
+                        <select
+                            class="form-select"
+                            v-model="flightToAdd.depature_aeroport"
+                            required
+                        >
+                            <option
+                                :value="item.id"
+                                v-for="item in aeroports"
+                                :key="item.id"
+                            >
+                                {{ item.name }}
+                            </option>
+                        </select>
+                        <label>Аэропорт отправления</label>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="form-floating">
+                        <select
+                            class="form-select"
+                            v-model="flightToAdd.arrival_aeroport"
+                            required
+                        >
+                            <option
+                                :value="item.id"
+                                v-for="item in aeroports"
+                                :key="item.id"
+                            >
+                                {{ item.name }}
+                            </option>
+                        </select>
+                        <label>Аэропорт прибытия</label>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="form-floating">
+                        <select
+                            class="form-select"
+                            v-model="flightToAdd.plane"
+                            required
+                        >
+                            <option
+                                :value="item.id"
+                                v-for="item in planes"
+                                :key="item.id"
+                            >
+                                {{ item.model }} ({{ item.board_number }})
+                            </option>
+                        </select>
+                        <label>Самолёт</label>
+                    </div>
+                </div>
+
+                <div class="col-auto">
+                    <button class="btn btn-primary h-100">
+                        Добавить
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <div
+            v-for="item in flights"
+            :key="item.id"
+            class="card mb-2"
+        >
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1">Рейс {{ item.number }}</h5>
+                    <div>Вылет: {{ item.depature_date }} {{ item.depature_time }}</div>
+                    <div>Прибытие: {{ item.arrival_date }} {{ item.arrival_time }}</div>
+                    <div>Аэропорт отправления: {{ item.depature_aeroport_instance?.name }}</div>
+                    <div>Аэропорт прибытия: {{ item.arrival_aeroport_instance?.name }}</div>
+                    <div>Самолёт: {{ item.plane_instance?.model }}</div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button
+                        class="btn btn-success"
+                        @click="onFlightEditClick(item)"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editFlightModal"
+                    >
+                        Редактировать
+                    </button>
+
+                    <button
+                        class="btn btn-danger"
+                        @click="onRemoveClick(item)"
+                    >
+                        Удалить
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="editFlightModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5">
+                            Редактировать рейс
+                        </h1>
+
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"
+                        ></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        v-model="flightToEdit.number"
+                                    />
+                                    <label>Номер рейса</label>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <input
+                                        type="date"
+                                        class="form-control"
+                                        v-model="flightToEdit.depature_date"
+                                    />
+                                    <label>Дата вылета</label>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <input
+                                        type="time"
+                                        class="form-control"
+                                        v-model="flightToEdit.depature_time"
+                                    />
+                                    <label>Время вылета</label>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <input
+                                        type="date"
+                                        class="form-control"
+                                        v-model="flightToEdit.arrival_date"
+                                    />
+                                    <label>Дата прибытия</label>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <input
+                                        type="time"
+                                        class="form-control"
+                                        v-model="flightToEdit.arrival_time"
+                                    />
+                                    <label>Время прибытия</label>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <select
+                                        class="form-select"
+                                        v-model="flightToEdit.depature_aeroport"
+                                    >
+                                        <option
+                                            :value="item.id"
+                                            v-for="item in aeroports"
+                                            :key="item.id"
+                                        >
+                                            {{ item.name }}
+                                        </option>
+                                    </select>
+                                    <label>Аэропорт отправления</label>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <select
+                                        class="form-select"
+                                        v-model="flightToEdit.arrival_aeroport"
+                                    >
+                                        <option
+                                            :value="item.id"
+                                            v-for="item in aeroports"
+                                            :key="item.id"
+                                        >
+                                            {{ item.name }}
+                                        </option>
+                                    </select>
+                                    <label>Аэропорт прибытия</label>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <select
+                                        class="form-select"
+                                        v-model="flightToEdit.plane"
+                                    >
+                                        <option
+                                            :value="item.id"
+                                            v-for="item in planes"
+                                            :key="item.id"
+                                        >
+                                            {{ item.model }} ({{ item.board_number }})
+                                        </option>
+                                    </select>
+                                    <label>Самолёт</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal"
+                        >
+                            Закрыть
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn-primary"
+                            data-bs-dismiss="modal"
+                            @click="onUpdateFlight"
+                        >
+                            Сохранить
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<style>
+</style>
