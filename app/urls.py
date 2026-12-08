@@ -7,7 +7,7 @@ from django.conf import settings
 from debug_toolbar.toolbar import debug_toolbar_urls
 
 from airtickets.api import AeroportViewSet, FlightViewSet, PlaneViewSet, SeatViewSet, TicketViewSet, ProfileViewSet, ClientViewSet
-from airtickets.views import AeroportListView
+
 
 router = DefaultRouter()
 router.register('aeroports', AeroportViewSet, 'aeroports')

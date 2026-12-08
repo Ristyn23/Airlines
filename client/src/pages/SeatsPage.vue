@@ -10,12 +10,12 @@ const seatToEdit = ref({});
 
 async function fetchSeats() {
     const r = await axios.get('/api/seats/');
-    seats.value = r.data;
+    seats.value = r.data.results;
 }
 
 async function fetchPlanes() {
     const r = await axios.get('/api/planes/');
-    planes.value = r.data;
+    planes.value = r.data.results;
 }
 
 async function onSeatAdd() {

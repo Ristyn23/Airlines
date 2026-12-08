@@ -10,12 +10,12 @@ from airtickets.models import Aeroport, Flight, Plane, Seat, Ticket
 class AeroportViewsetTestCase(TestCase):
     def setUp(self):
         self.client = APIClient()
-        
+
     def test_get_list(self):
         aeroport = baker.make("Aeroport")
 
         r = self.client.get('/api/aeroports/')
-        data = r.json()
+        data = r.json()['results']
 
         assert aeroport.name == data[0]['name']
         assert aeroport.id == data[0]['id']
@@ -43,7 +43,7 @@ class AeroportViewsetTestCase(TestCase):
         aeroport = baker.make("Aeroport", _quantity=10)
 
         r = self.client.get('/api/aeroports/')
-        data = r.json()
+        data = r.json()['results']
 
         assert len(data) == 10
 
@@ -52,7 +52,7 @@ class AeroportViewsetTestCase(TestCase):
         self.client.delete(f'/api/aeroports/{aeroport_id_to_delete}/')
 
         r = self.client.get('/api/aeroports/')
-        data = r.json()
+        data = r.json()['results']
 
         assert len(data) == 9
         assert aeroport_id_to_delete not in [i['id'] for i in data]
@@ -66,11 +66,12 @@ class AeroportViewsetTestCase(TestCase):
         assert data['name'] == aeroport.name
 
         r = self.client.put(f'/api/aeroports/{aeroport.id}/', {
-         'name': 'Новый аэропорт',
-         'city': 'Москва',
-         'country': 'Россия',
-         'iata_code': 'SVO',
+            'name': 'Новый аэропорт',
+            'city': 'Москва',
+            'country': 'Россия',
+            'iata_code': 'SVO',
         }, content_type='application/json')
+
         assert r.status_code == 200
 
         r = self.client.get(f'/api/aeroports/{aeroport.id}/')
@@ -85,6 +86,7 @@ class AeroportViewsetTestCase(TestCase):
 
         assert aeroport.name == 'Новый аэропорт'
 
+
 class PlaneViewsetTestCase(TestCase):
     def setUp(self):
         self.client = APIClient()
@@ -93,7 +95,7 @@ class PlaneViewsetTestCase(TestCase):
         plane = baker.make("Plane")
 
         r = self.client.get('/api/planes/')
-        data = r.json()
+        data = r.json()['results']
 
         assert plane.id == data[0]['id']
         assert plane.model == data[0]['model']
@@ -117,13 +119,13 @@ class PlaneViewsetTestCase(TestCase):
         planes = baker.make("Plane", _quantity=10)
 
         r = self.client.get('/api/planes/')
-        assert len(r.json()) == 10
+        assert len(r.json()['results']) == 10
 
         plane_id_to_delete = planes[3].id
         self.client.delete(f'/api/planes/{plane_id_to_delete}/')
 
         r = self.client.get('/api/planes/')
-        data = r.json()
+        data = r.json()['results']
 
         assert len(data) == 9
         assert plane_id_to_delete not in [i['id'] for i in data]
@@ -142,6 +144,7 @@ class PlaneViewsetTestCase(TestCase):
         assert plane.model == 'Airbus A320'
         assert plane.board_number == 'RA-32001'
 
+
 class SeatViewsetTestCase(TestCase):
     def setUp(self):
         self.client = APIClient()
@@ -150,7 +153,7 @@ class SeatViewsetTestCase(TestCase):
         seat = baker.make("Seat")
 
         r = self.client.get('/api/seats/')
-        data = r.json()
+        data = r.json()['results']
 
         assert seat.id == data[0]['id']
         assert seat.row_number == data[0]['row_number']
@@ -178,13 +181,13 @@ class SeatViewsetTestCase(TestCase):
         seats = baker.make("Seat", _quantity=10)
 
         r = self.client.get('/api/seats/')
-        assert len(r.json()) == 10
+        assert len(r.json()['results']) == 10
 
         seat_id_to_delete = seats[3].id
         self.client.delete(f'/api/seats/{seat_id_to_delete}/')
 
         r = self.client.get('/api/seats/')
-        data = r.json()
+        data = r.json()['results']
 
         assert len(data) == 9
         assert seat_id_to_delete not in [i['id'] for i in data]
@@ -206,6 +209,7 @@ class SeatViewsetTestCase(TestCase):
         assert seat.row_number == 15
         assert seat.seat_letter == 'B'
 
+
 class TicketViewsetTestCase(TestCase):
     def setUp(self):
         self.client = APIClient()
@@ -214,7 +218,7 @@ class TicketViewsetTestCase(TestCase):
         ticket = baker.make("Ticket")
 
         r = self.client.get('/api/tickets/')
-        data = r.json()
+        data = r.json()['results']
 
         assert ticket.id == data[0]['id']
         assert str(ticket.price) in str(data[0]['price'])
@@ -248,13 +252,13 @@ class TicketViewsetTestCase(TestCase):
         tickets = baker.make("Ticket", _quantity=10)
 
         r = self.client.get('/api/tickets/')
-        assert len(r.json()) == 10
+        assert len(r.json()['results']) == 10
 
         ticket_id_to_delete = tickets[3].id
         self.client.delete(f'/api/tickets/{ticket_id_to_delete}/')
 
         r = self.client.get('/api/tickets/')
-        data = r.json()
+        data = r.json()['results']
 
         assert len(data) == 9
         assert ticket_id_to_delete not in [i['id'] for i in data]
@@ -281,4 +285,3 @@ class TicketViewsetTestCase(TestCase):
         assert ticket.seat_id == seat.id
         assert str(ticket.price) == '15000.00'
         assert str(ticket.purchase_date) == '2026-12-08'
-

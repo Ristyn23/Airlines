@@ -13,22 +13,22 @@ const ticketToEdit = ref({});
 
 async function fetchTickets() {
     const r = await axios.get('/api/tickets/');
-    tickets.value = r.data;
+    tickets.value = r.data.results;
 }
 
 async function fetchClients() {
     const r = await axios.get('/api/clients/');
-    clients.value = r.data;
+    clients.value = r.data.results;
 }
 
 async function fetchFlights() {
     const r = await axios.get('/api/flights/');
-    flights.value = r.data;
+    flights.value = r.data.results;
 }
 
 async function fetchSeats() {
     const r = await axios.get('/api/seats/');
-    seats.value = r.data;
+    seats.value = r.data.results;
 }
 
 async function onTicketAdd() {

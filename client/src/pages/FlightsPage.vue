@@ -11,17 +11,17 @@ const flightToEdit = ref({});
 
 async function fetchFlights() {
     const r = await axios.get('/api/flights/');
-    flights.value = r.data;
+    flights.value = r.data.results;
 }
 
 async function fetchAeroports() {
     const r = await axios.get('/api/aeroports/');
-    aeroports.value = r.data;
+    aeroports.value = r.data.results;
 }
 
 async function fetchPlanes() {
     const r = await axios.get('/api/planes/');
-    planes.value = r.data;
+    planes.value = r.data.results;
 }
 
 async function onFlightAdd() {
