@@ -30,6 +30,7 @@ class Aeroport(models.Model):
     city = models.TextField()
     country = models.TextField()
     iata_code = models.TextField()
+    image = models.ImageField("Картинка", null=True, upload_to='aeroports')
 
 
 class Flight(models.Model):
@@ -46,6 +47,7 @@ class Flight(models.Model):
 class Plane(models.Model):
     model = models.TextField()
     board_number = models.TextField()
+    image = models.ImageField("Картинка", null=True, upload_to='planes')
 
 class Seat(models.Model):
     plane = models.ForeignKey("airtickets.Plane", on_delete=models.CASCADE)

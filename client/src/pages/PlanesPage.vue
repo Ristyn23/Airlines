@@ -7,17 +7,47 @@ const planes = ref([]);
 const planeToAdd = ref({});
 const planeToEdit = ref({});
 
+const planePictureRef = ref();
+const planeEditPictureRef = ref();
+
+const planeAddImageUrl = ref();
+const planeEditImageUrl = ref();
+const selectedImage = ref();
+
 async function fetchPlanes() {
     const r = await axios.get('/api/planes/');
-    planes.value = r.data;
+    planes.value = r.data.results;
 }
 
 async function onPlaneAdd() {
-    await axios.post('/api/planes/', {
-        ...planeToAdd.value,
+    const formData = new FormData();
+
+    if (planePictureRef.value.files.length > 0) {
+        formData.append('image', planePictureRef.value.files[0]);
+    }
+
+    formData.set('model', planeToAdd.value.model);
+    formData.set('board_number', planeToAdd.value.board_number);
+
+    await axios.post('/api/planes/', formData, {
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
     });
+
     planeToAdd.value = {};
+    planePictureRef.value.value = '';
+    planeAddImageUrl.value = null;
+
     await fetchPlanes();
+}
+
+function planeAddPictureChange() {
+    const file = planePictureRef.value.files[0];
+
+    if (file) {
+        planeAddImageUrl.value = URL.createObjectURL(file);
+    }
 }
 
 async function onRemoveClick(plane) {
@@ -27,13 +57,39 @@ async function onRemoveClick(plane) {
 
 async function onPlaneEditClick(plane) {
     planeToEdit.value = { ...plane };
+    planeEditImageUrl.value = plane.image;
+    planeEditPictureRef.value.value = '';
+}
+
+function planeEditPictureChange() {
+    const file = planeEditPictureRef.value.files[0];
+
+    if (file) {
+        planeEditImageUrl.value = URL.createObjectURL(file);
+    }
 }
 
 async function onUpdatePlane() {
-    await axios.put(`/api/planes/${planeToEdit.value.id}/`, {
-        ...planeToEdit.value,
+    const formData = new FormData();
+
+    formData.set('model', planeToEdit.value.model);
+    formData.set('board_number', planeToEdit.value.board_number);
+
+    if (planeEditPictureRef.value.files.length > 0) {
+        formData.append('image', planeEditPictureRef.value.files[0]);
+    }
+
+    await axios.patch(`/api/planes/${planeToEdit.value.id}/`, formData, {
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
     });
+
     await fetchPlanes();
+}
+
+function onImageClick(image) {
+    selectedImage.value = image;
 }
 
 onBeforeMount(() => {
@@ -72,6 +128,24 @@ onBeforeMount(() => {
                 </div>
 
                 <div class="col-auto">
+                    <input
+                        class="form-control"
+                        type="file"
+                        ref="planePictureRef"
+                        accept="image/*"
+                        @change="planeAddPictureChange"
+                    />
+                </div>
+
+                <div class="col-auto" v-if="planeAddImageUrl">
+                    <img
+                        :src="planeAddImageUrl"
+                        style="max-height: 60px;"
+                        alt=""
+                    />
+                </div>
+
+                <div class="col-auto">
                     <button class="btn btn-primary h-100">
                         Добавить
                     </button>
@@ -88,6 +162,17 @@ onBeforeMount(() => {
                 <div>
                     <h5 class="mb-1">{{ item.model }}</h5>
                     <div>{{ item.board_number }}</div>
+
+                    <div v-if="item.image">
+                        <img
+                            :src="item.image"
+                            style="max-height: 100px; cursor: pointer;"
+                            alt=""
+                            @click="onImageClick(item.image)"
+                            data-bs-toggle="modal"
+                            data-bs-target="#planeImageModal"
+                        />
+                    </div>
                 </div>
 
                 <div class="d-flex gap-2">
@@ -149,6 +234,25 @@ onBeforeMount(() => {
                                     <label>Бортовой номер</label>
                                 </div>
                             </div>
+
+                            <div class="col-12">
+                                <label class="form-label">Изображение</label>
+                                <input
+                                    class="form-control"
+                                    type="file"
+                                    ref="planeEditPictureRef"
+                                    accept="image/*"
+                                    @change="planeEditPictureChange"
+                                />
+                            </div>
+
+                            <div class="col-12" v-if="planeEditImageUrl">
+                                <img
+                                    :src="planeEditImageUrl"
+                                    style="max-height: 100px;"
+                                    alt=""
+                                />
+                            </div>
                         </div>
                     </div>
 
@@ -169,6 +273,20 @@ onBeforeMount(() => {
                         >
                             Сохранить
                         </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="planeImageModal" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-body text-center">
+                        <img
+                            :src="selectedImage"
+                            class="img-fluid"
+                            alt=""
+                        />
                     </div>
                 </div>
             </div>

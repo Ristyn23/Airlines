@@ -5,7 +5,7 @@ import PlanesPage from '@/pages/PlanesPage.vue'
 import FlightsPage from '@/pages/FlightsPage.vue'
 import SeatsPage from '@/pages/SeatsPage.vue'
 import TicketPage from '@/pages/TicketPage.vue'
-import AeroportPage from '@/pages/AeroportPage.vue'
+import AeroportPage from '@/pages/AeroportsPage.vue'
 
 import { createRouter, createWebHistory } from 'vue-router'
 
