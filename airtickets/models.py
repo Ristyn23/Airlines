@@ -32,6 +32,25 @@ class Aeroport(models.Model):
     iata_code = models.TextField()
     image = models.ImageField("Картинка", null=True, upload_to='aeroports')
 
+class AeroportPhoto(models.Model):
+    aeroport = models.ForeignKey(
+        "airtickets.Aeroport",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="images"
+    )
+    image = models.ImageField(
+        "Картинка",
+        null=True,
+        upload_to="aeroport_image"
+    )
+
+    class Meta:
+        verbose_name = "Фото альбома"
+        verbose_name_plural = "Фото альбома"
+
+
 
 class Flight(models.Model):
     number = models.TextField()

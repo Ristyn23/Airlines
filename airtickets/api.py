@@ -10,8 +10,8 @@ from django.contrib.auth import logout as django_logout
 from django.contrib.auth import login as django_login
 from django.contrib.auth import authenticate
 
-from airtickets.models import Aeroport, Flight, Plane, Seat, Ticket, Profile
-from airtickets.serializers import AeroportSerializer, FlightSerializer, PlaneSerializer, SeatSerializer, TicketSerializer, ClientSerializer
+from airtickets.models import Aeroport, AeroportPhoto, Flight, Plane, Seat, Ticket, Profile
+from airtickets.serializers import AeroportSerializer, AeroportPhotoSerializer, FlightSerializer, PlaneSerializer, SeatSerializer, TicketSerializer, ClientSerializer
 
 
 class AeroportViewSet(
@@ -24,6 +24,17 @@ class AeroportViewSet(
 ):
     queryset = Aeroport.objects.all()
     serializer_class = AeroportSerializer
+
+class AeroportPhotoViewSet(
+    mixins.CreateModelMixin,
+    mixins.DestroyModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.ListModelMixin,
+    GenericViewSet
+):
+    queryset = AeroportPhoto.objects.all()
+    serializer_class = AeroportPhotoSerializer
 
 
 class FlightViewSet(

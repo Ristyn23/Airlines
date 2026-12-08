@@ -14,6 +14,10 @@ const aeroportAddImageUrl = ref();
 const aeroportEditImageUrl = ref();
 const selectedImage = ref();
 
+const albumAddPictureRef = ref();
+const albumAddImageUrl = ref();
+const aeroportForAlbumAdd = ref(null);
+
 async function fetchAeroports() {
     const r = await axios.get('/api/aeroports/');
     aeroporti.value = r.data.results;
@@ -47,6 +51,10 @@ async function onAeroportAdd() {
 function aeroportAddPictureChange() {
     const file = aeroportPictureRef.value.files[0];
 
+    if (aeroportAddImageUrl.value) {
+        URL.revokeObjectURL(aeroportAddImageUrl.value);
+    }
+
     if (file) {
         aeroportAddImageUrl.value = URL.createObjectURL(file);
     }
@@ -65,6 +73,10 @@ async function onAeroportEditClick(aeroport) {
 
 function aeroportEditPictureChange() {
     const file = aeroportEditPictureRef.value.files[0];
+
+    if (aeroportEditImageUrl.value && aeroportEditImageUrl.value.startsWith('blob:')) {
+        URL.revokeObjectURL(aeroportEditImageUrl.value);
+    }
 
     if (file) {
         aeroportEditImageUrl.value = URL.createObjectURL(file);
@@ -96,9 +108,57 @@ function onImageClick(image) {
     selectedImage.value = image;
 }
 
+function onAlbumModelOpen(aeroport) {
+    aeroportForAlbumAdd.value = aeroport;
+
+    if (albumAddImageUrl.value) {
+        URL.revokeObjectURL(albumAddImageUrl.value);
+    }
+
+    albumAddImageUrl.value = null;
+
+    if (albumAddPictureRef.value) {
+        albumAddPictureRef.value.value = '';
+    }
+}
+
+function albumAddPictureChange() {
+    const file = albumAddPictureRef.value.files[0];
+
+    if (albumAddImageUrl.value) {
+        URL.revokeObjectURL(albumAddImageUrl.value);
+    }
+
+    if (file) {
+        albumAddImageUrl.value = URL.createObjectURL(file);
+    }
+}
+
+async function onAlbumAdd() {
+    const file = albumAddPictureRef.value.files[0];
+
+    if (!file || !aeroportForAlbumAdd.value) {
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append('image', file);
+    formData.append('aeroport', aeroportForAlbumAdd.value.id);
+
+    await axios.post('/api/aeroport_photos/', formData);
+
+    if (albumAddImageUrl.value) {
+        URL.revokeObjectURL(albumAddImageUrl.value);
+    }
+
+    albumAddImageUrl.value = null;
+    albumAddPictureRef.value.value = '';
+}
+
 onBeforeMount(() => {
     fetchAeroports();
-})
+});
 </script>
 
 <template>
@@ -205,6 +265,15 @@ onBeforeMount(() => {
                 </div>
 
                 <div class="d-flex gap-2">
+                    <button
+                        class="btn btn-warning"
+                        @click="onAlbumModelOpen(item)"
+                        data-bs-toggle="modal"
+                        data-bs-target="#addAlbum"
+                    >
+                        Добавить фото в альбом
+                    </button>
+
                     <button
                         class="btn btn-success"
                         @click="onAeroportEditClick(item)"
@@ -320,6 +389,61 @@ onBeforeMount(() => {
                             class="btn btn-primary"
                             data-bs-dismiss="modal"
                             @click="onUpdateAeroport"
+                        >
+                            Сохранить
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="addAlbum" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5">
+                            Добавить фото в альбом
+                        </h1>
+
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                        ></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <input
+                            type="file"
+                            class="form-control"
+                            ref="albumAddPictureRef"
+                            accept="image/*"
+                            @change="albumAddPictureChange"
+                        />
+
+                        <div class="mt-3" v-if="albumAddImageUrl">
+                            <img
+                                :src="albumAddImageUrl"
+                                style="max-height: 150px;"
+                                alt=""
+                            />
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal"
+                        >
+                            Закрыть
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn-primary"
+                            data-bs-dismiss="modal"
+                            @click="onAlbumAdd"
                         >
                             Сохранить
                         </button>

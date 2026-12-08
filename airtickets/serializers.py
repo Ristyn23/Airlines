@@ -1,13 +1,20 @@
 
 from rest_framework import serializers
 
-from airtickets.models import Aeroport, Flight, Plane, Seat, Ticket
+from airtickets.models import Aeroport, AeroportPhoto, Flight, Plane, Seat, Ticket
 from django.contrib.auth.models import User
 
 
 class AeroportSerializer(serializers.ModelSerializer):
     class Meta:
         model = Aeroport
+        fields = '__all__'
+
+class AeroportPhotoSerializer(serializers.ModelSerializer):
+    aeroport_instance = AeroportSerializer(source='aeroport', read_only=True)
+
+    class Meta:
+        model = AeroportPhoto
         fields = '__all__'
 
 
