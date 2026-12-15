@@ -25,6 +25,7 @@ class PlaneSerializer(serializers.ModelSerializer):
 
 
 class FlightSerializer(serializers.ModelSerializer):
+
     departure_airport = AeroportSerializer(source='depature_aeroport', read_only=True)
     arrival_airport = AeroportSerializer(source='arrival_aeroport', read_only=True)
     plane_instance = PlaneSerializer(source='plane', read_only=True)

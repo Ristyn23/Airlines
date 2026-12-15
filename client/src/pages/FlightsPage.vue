@@ -93,7 +93,7 @@ onBeforeMount(() => {
                             v-model="flightToAdd.depature_time"
                             required
                         />
-                        <label>Время вылета</label>
+                        <label>Время вылета UTC +8</label>
                     </div>
                 </div>
 
@@ -194,11 +194,11 @@ onBeforeMount(() => {
             <div class="card-body d-flex justify-content-between align-items-center">
                 <div>
                     <h5 class="mb-1">Рейс {{ item.number }}</h5>
-                    <div>Вылет: {{ item.depature_date }} {{ item.depature_time }}</div>
-                    <div>Прибытие: {{ item.arrival_date }} {{ item.arrival_time }}</div>
-                    <div>Аэропорт отправления: {{ item.depature_aeroport_instance?.name }}</div>
-                    <div>Аэропорт прибытия: {{ item.arrival_aeroport_instance?.name }}</div>
-                    <div>Самолёт: {{ item.plane_instance?.model }}</div>
+                    <div>Вылет (UTC +8): {{ item.depature_date }} {{ item.depature_time }}</div>
+                    <div>Прибытие (UTC +8): {{ item.arrival_date }} {{ item.arrival_time }}</div>
+                    <div>Аэропорт отправления: {{ item.departure_airport.name }}</div>
+                    <div>Аэропорт прибытия: {{ item.arrival_airport.name }}</div>
+                    <div>Самолёт: {{ item.plane_instance.model }}</div>
                 </div>
 
                 <div class="d-flex gap-2">
