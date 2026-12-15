@@ -10,6 +10,7 @@ class AeroportSerializer(serializers.ModelSerializer):
         model = Aeroport
         fields = '__all__'
 
+
 class AeroportPhotoSerializer(serializers.ModelSerializer):
     aeroport_instance = AeroportSerializer(source='aeroport', read_only=True)
 
@@ -25,7 +26,6 @@ class PlaneSerializer(serializers.ModelSerializer):
 
 
 class FlightSerializer(serializers.ModelSerializer):
-
     departure_airport = AeroportSerializer(source='depature_aeroport', read_only=True)
     arrival_airport = AeroportSerializer(source='arrival_aeroport', read_only=True)
     plane_instance = PlaneSerializer(source='plane', read_only=True)
@@ -39,7 +39,6 @@ class SeatSerializer(serializers.ModelSerializer):
     class Meta:
         model = Seat
         fields = '__all__'
-
 
 
 class ClientSerializer(serializers.ModelSerializer):
@@ -66,4 +65,3 @@ class TicketSerializer(serializers.ModelSerializer):
     class Meta:
         model = Ticket
         fields = '__all__'
-

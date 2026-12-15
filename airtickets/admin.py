@@ -11,7 +11,7 @@ class PlaneAdmin(admin.ModelAdmin):
 
 @admin.register(Flight)
 class FlightAdmin(admin.ModelAdmin):
-    list_display = ['id', 'number', 'depature_date', 'depature_time', 'arrival_date', 'arrival_time', 'depature_aeroport', 'arrival_aeroport', 'plane']
+    list_display = ['id', 'number', 'depature_date', 'depature_time', 'arrival_date', 'arrival_time', 'depature_aeroport', 'arrival_aeroport', 'plane', 'price']
 
 @admin.register(Seat)
 class SeatAdmin(admin.ModelAdmin):
@@ -19,7 +19,7 @@ class SeatAdmin(admin.ModelAdmin):
 
 @admin.register(Ticket)
 class TicketAdmin(admin.ModelAdmin):
-    list_display = ['id', 'client', 'flight', 'seat', 'price', 'purchase_date']
+    list_display = ['id', 'client', 'flight', 'seat', 'purchase_date']
 
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):

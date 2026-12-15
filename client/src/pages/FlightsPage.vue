@@ -178,6 +178,26 @@ onBeforeMount(() => {
                     </div>
                 </div>
 
+                <div class="col">
+                    <div class="form-floating">
+                        <input
+                            type="float"
+                            class="form-control"
+                            v-model="flightToAdd.price"
+                            required
+                        />
+                            <option
+                                :value="item.id"
+                                v-for="item in planes"
+                                :key="item.id"
+                            >
+                                {{ item.price }}
+                            </option>
+                        
+                        <label>Стоим.</label>
+                    </div>
+                </div>
+
                 <div class="col-auto">
                     <button class="btn btn-primary h-100">
                         Добавить
@@ -199,6 +219,7 @@ onBeforeMount(() => {
                     <div>Аэропорт отправления: {{ item.departure_airport.name }}</div>
                     <div>Аэропорт прибытия: {{ item.arrival_airport.name }}</div>
                     <div>Самолёт: {{ item.plane_instance.model }}</div>
+                    <div>Стоимость: {{ item.price }}</div>
                 </div>
 
                 <div class="d-flex gap-2">

@@ -73,25 +73,6 @@ onBeforeMount(() => {
                     <div class="form-floating">
                         <select
                             class="form-select"
-                            v-model="ticketToAdd.client"
-                            required
-                        >
-                            <option
-                                :value="item.id"
-                                v-for="item in clients"
-                                :key="item.id"
-                            >
-                                {{ item.username || item.id }}
-                            </option>
-                        </select>
-                        <label>Клиент</label>
-                    </div>
-                </div>
-
-                <div class="col">
-                    <div class="form-floating">
-                        <select
-                            class="form-select"
                             v-model="ticketToAdd.flight"
                             required
                         >
@@ -126,30 +107,6 @@ onBeforeMount(() => {
                     </div>
                 </div>
 
-                <div class="col">
-                    <div class="form-floating">
-                        <input
-                            type="number"
-                            step="0.01"
-                            class="form-control"
-                            v-model="ticketToAdd.price"
-                            required
-                        />
-                        <label>Цена</label>
-                    </div>
-                </div>
-
-                <div class="col">
-                    <div class="form-floating">
-                        <input
-                            type="date"
-                            class="form-control"
-                            v-model="ticketToAdd.purchase_date"
-                            required
-                        />
-                        <label>Дата покупки</label>
-                    </div>
-                </div>
 
                 <div class="col-auto">
                     <button class="btn btn-primary h-100">
@@ -175,7 +132,7 @@ onBeforeMount(() => {
                         </div>
                     </div>
                     <div>Место: {{ item.seat_instance.row_number }}{{ item.seat_instance.seat_letter }}</div>
-                    <div>Цена: {{ item.price }}</div>
+                    <div>Цена: {{ item.flight_instance.price }}</div>
                     <div>Дата покупки: {{ item.purchase_date }}</div>
                 </div>
 
@@ -217,23 +174,6 @@ onBeforeMount(() => {
 
                     <div class="modal-body">
                         <div class="row g-2">
-                            <div class="col-12">
-                                <div class="form-floating">
-                                    <select
-                                        class="form-select"
-                                        v-model="ticketToEdit.client"
-                                    >
-                                        <option
-                                            :value="item.id"
-                                            v-for="item in clients"
-                                            :key="item.id"
-                                        >
-                                            {{ item.username || item.id }}
-                                        </option>
-                                    </select>
-                                    <label>Клиент</label>
-                                </div>
-                            </div>
 
                             <div class="col-12">
                                 <div class="form-floating">
@@ -268,29 +208,6 @@ onBeforeMount(() => {
                                         </option>
                                     </select>
                                     <label>Место</label>
-                                </div>
-                            </div>
-
-                            <div class="col-12">
-                                <div class="form-floating">
-                                    <input
-                                        type="number"
-                                        step="0.01"
-                                        class="form-control"
-                                        v-model="ticketToEdit.price"
-                                    />
-                                    <label>Цена</label>
-                                </div>
-                            </div>
-
-                            <div class="col-12">
-                                <div class="form-floating">
-                                    <input
-                                        type="date"
-                                        class="form-control"
-                                        v-model="ticketToEdit.purchase_date"
-                                    />
-                                    <label>Дата покупки</label>
                                 </div>
                             </div>
                         </div>

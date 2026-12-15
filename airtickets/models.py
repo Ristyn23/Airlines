@@ -32,6 +32,7 @@ class Aeroport(models.Model):
     iata_code = models.TextField()
     image = models.ImageField("Картинка", null=True, upload_to='aeroports')
 
+
 class AeroportPhoto(models.Model):
     aeroport = models.ForeignKey(
         "airtickets.Aeroport",
@@ -51,7 +52,6 @@ class AeroportPhoto(models.Model):
         verbose_name_plural = "Фото альбома"
 
 
-
 class Flight(models.Model):
     number = models.TextField()
     depature_date = models.DateField()
@@ -61,6 +61,7 @@ class Flight(models.Model):
     depature_aeroport = models.ForeignKey("airtickets.Aeroport", on_delete=models.CASCADE, null=True, related_name='departure_flights')
     arrival_aeroport = models.ForeignKey("airtickets.Aeroport", on_delete=models.CASCADE, null=True, related_name='arrival_flights')
     plane = models.ForeignKey("airtickets.Plane", on_delete=models.CASCADE, null=True)
+    price = models.DecimalField(max_digits=10, decimal_places=2)
 
 
 class Plane(models.Model):
@@ -68,14 +69,15 @@ class Plane(models.Model):
     board_number = models.TextField()
     image = models.ImageField("Картинка", null=True, upload_to='planes')
 
+
 class Seat(models.Model):
     plane = models.ForeignKey("airtickets.Plane", on_delete=models.CASCADE)
     row_number = models.IntegerField()
     seat_letter = models.TextField()
 
+
 class Ticket(models.Model):
     client = models.ForeignKey("auth.User", on_delete=models.CASCADE, null=True)
     flight = models.ForeignKey("airtickets.Flight", on_delete=models.CASCADE, null=True)
     seat = models.ForeignKey("airtickets.Seat", on_delete=models.CASCADE, null=True)
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    purchase_date = models.DateField()
+    purchase_date = models.DateField(auto_now_add=True)
