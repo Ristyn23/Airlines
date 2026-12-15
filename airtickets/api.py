@@ -1,4 +1,3 @@
-
 from rest_framework.viewsets import GenericViewSet
 from rest_framework import mixins
 from rest_framework.decorators import action
@@ -107,12 +106,25 @@ class TicketViewSet(
 
 class ClientViewSet(
     mixins.ListModelMixin,
+    mixins.UpdateModelMixin,
     GenericViewSet
 ):
     queryset = User.objects.filter(profile__role=Profile.Role.client)\
         .select_related('profile')
     serializer_class = ClientSerializer
     pagination_class = pagination.PageNumberPagination
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+
+        if self.request.user.is_superuser:
+            return qs
+
+        if self.request.user.profile.role == Profile.Role.admin:
+            return qs
+
+        return qs.filter(id=self.request.user.id)
 
 
 class ProfileViewSet(GenericViewSet):
@@ -129,6 +141,7 @@ class ProfileViewSet(GenericViewSet):
                 "username": self.request.user.username,
                 "id": self.request.user.id,
                 "role": self.request.user.profile.role,
+                "is_superuser": self.request.user.is_superuser,
             })
 
         return Response(data=data)

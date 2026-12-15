@@ -10,6 +10,8 @@ const pageItemsCount = ref(10);
 const totalCount = ref(0);
 const loading = ref(false);
 
+const clientToEdit = ref({});
+
 async function fetchClients() {
     loading.value = true;
 
@@ -25,6 +27,21 @@ async function fetchClients() {
     } finally {
         loading.value = false;
     }
+}
+
+async function onClientEditClick(client) {
+    clientToEdit.value = { ...client };
+}
+
+async function onClientUpdate() {
+    await axios.put(`/api/clients/${clientToEdit.value.id}/`, {
+        first_name: clientToEdit.value.first_name,
+        last_name: clientToEdit.value.last_name,
+        username: clientToEdit.value.username,
+        email: clientToEdit.value.email,
+    });
+
+    await fetchClients();
 }
 
 const pagesCount = computed(() => {
@@ -45,57 +62,146 @@ onBeforeMount(() => {
 </script>
 
 <template>
-    <div v-if="loading">Гружу данные</div>
+    <div class="container mt-4">
+        <div v-if="loading">Гружу данные</div>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th scope="col">#</th>
-                <th scope="col">ФИО</th>
-                <th scope="col">username</th>
-            </tr>
-        </thead>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">ФИО</th>
+                    <th scope="col">username</th>
+                    <th scope="col">Действия</th>
+                </tr>
+            </thead>
 
-        <tbody>
-            <tr v-for="client in clientsFiltered" :key="client.id">
-                <th scope="row">{{ client.id }}</th>
-                <td>{{ client.last_name }} {{ client.first_name }}</td>
-                <td>{{ client.username }}</td>
-            </tr>
-        </tbody>
-    </table>
+            <tbody>
+                <tr v-for="client in clientsFiltered" :key="client.id">
+                    <th scope="row">{{ client.id }}</th>
+                    <td>{{ client.last_name }} {{ client.first_name }}</td>
+                    <td>{{ client.username }}</td>
+                    <td>
+                        <button
+                            class="btn btn-success"
+                            @click="onClientEditClick(client)"
+                            data-bs-toggle="modal"
+                            data-bs-target="#editClientModal"
+                        >
+                            Редактировать
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
 
-    <nav aria-label="Page navigation example">
-        <ul class="pagination justify-content-center">
-            <li
-                class="page-item"
-                :class="{ disabled: page <= 1 }"
-                @click="page > 1 && (page -= 1)"
-            >
-                <a class="page-link" href="#" @click.prevent>Previous</a>
-            </li>
+        <nav aria-label="Page navigation example">
+            <ul class="pagination justify-content-center">
+                <li
+                    class="page-item"
+                    :class="{ disabled: page <= 1 }"
+                    @click="page > 1 && (page -= 1)"
+                >
+                    <a class="page-link" href="#" @click.prevent>Previous</a>
+                </li>
 
-            <li
-                v-for="pageNumber in pagesCount"
-                :key="pageNumber"
-                class="page-item"
-                :class="{ active: page === pageNumber }"
-                @click="page = pageNumber"
-            >
-                <a class="page-link" href="#" @click.prevent>
-                    {{ pageNumber }}
-                </a>
-            </li>
+                <li
+                    v-for="pageNumber in pagesCount"
+                    :key="pageNumber"
+                    class="page-item"
+                    :class="{ active: page === pageNumber }"
+                    @click="page = pageNumber"
+                >
+                    <a class="page-link" href="#" @click.prevent>
+                        {{ pageNumber }}
+                    </a>
+                </li>
 
-            <li
-                class="page-item"
-                :class="{ disabled: page >= pagesCount }"
-                @click="page < pagesCount && (page += 1)"
-            >
-                <a class="page-link" href="#" @click.prevent>Next</a>
-            </li>
-        </ul>
-    </nav>
+                <li
+                    class="page-item"
+                    :class="{ disabled: page >= pagesCount }"
+                    @click="page < pagesCount && (page += 1)"
+                >
+                    <a class="page-link" href="#" @click.prevent>Next</a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="modal fade" id="editClientModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5">
+                            Редактировать клиента
+                        </h1>
+
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"
+                        ></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Фамилия</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                v-model="clientToEdit.last_name"
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Имя</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                v-model="clientToEdit.first_name"
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                v-model="clientToEdit.username"
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input
+                                type="email"
+                                class="form-control"
+                                v-model="clientToEdit.email"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal"
+                        >
+                            Закрыть
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn-primary"
+                            data-bs-dismiss="modal"
+                            @click="onClientUpdate"
+                        >
+                            Сохранить
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </template>
 
 <style></style>

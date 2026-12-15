@@ -1,7 +1,10 @@
-
 <script setup>
 import { ref, onBeforeMount } from 'vue';
 import axios from 'axios';
+import useProfileStore from '@/stores/profileStore';
+
+const profileStore = useProfileStore();
+const selectedClientId = ref('');
 
 const tickets = ref([]);
 const clients = ref([]);
@@ -12,7 +15,13 @@ const ticketToAdd = ref({});
 const ticketToEdit = ref({});
 
 async function fetchTickets() {
-    const r = await axios.get('/api/tickets/');
+    const params = {};
+
+    if (profileStore.isSuperuser && selectedClientId.value) {
+        params.client = selectedClientId.value;
+    }
+
+    const r = await axios.get('/api/tickets/', { params });
     tickets.value = r.data.results;
 }
 
@@ -67,6 +76,23 @@ onBeforeMount(() => {
     <div class="container mt-4">
         <h2>Билеты</h2>
 
+        <div v-if="profileStore.isSuperuser" class="mb-3">
+            <select
+                class="form-select"
+                v-model="selectedClientId"
+                @change="fetchTickets"
+            >
+                <option value="">Все клиенты</option>
+                <option
+                    v-for="client in clients"
+                    :key="client.id"
+                    :value="client.id"
+                >
+                    {{ client.username }}
+                </option>
+            </select>
+        </div>
+
         <form @submit.prevent.stop="onTicketAdd">
             <div class="row g-2 mb-3">
                 <div class="col">
@@ -107,7 +133,6 @@ onBeforeMount(() => {
                     </div>
                 </div>
 
-
                 <div class="col-auto">
                     <button class="btn btn-primary h-100">
                         Добавить
@@ -124,7 +149,7 @@ onBeforeMount(() => {
             <div class="card-body d-flex justify-content-between align-items-center">
                 <div>
                     <h5 class="mb-1">Билет №{{ item.id }}</h5>
-                    <div>Клиент: {{ item.client_instance.username  }}</div>
+                    <div>Клиент: {{ item.client_instance.username }}</div>
                     <div>
                         <div>
                             Рейс: {{ item.flight_instance.departure_airport.city }}
@@ -174,7 +199,6 @@ onBeforeMount(() => {
 
                     <div class="modal-body">
                         <div class="row g-2">
-
                             <div class="col-12">
                                 <div class="form-floating">
                                     <select

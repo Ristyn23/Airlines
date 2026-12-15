@@ -368,8 +368,29 @@ onBeforeMount(() => {
                                     <label>Самолёт</label>
                                 </div>
                             </div>
+
+                            <div class="col-12">
+                                <div class="form-floating">
+                                <input
+                                    type="float"
+                                    class="form-control"
+                                    v-model="flightToEdit.price"
+                                    required
+                                />
+                                    <option
+                                        :value="item.id"
+                                        v-for="item in planes"
+                                        :key="item.id"
+                                    >
+                                        {{ item.price }}
+                                    </option>
+                                
+                                    <label>Стоим.</label>
+                                </div>
+                            </div>
                         </div>
                     </div>
+
 
                     <div class="modal-footer">
                         <button
