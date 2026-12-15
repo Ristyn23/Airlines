@@ -13,6 +13,8 @@ from django.contrib.auth import authenticate
 from airtickets.models import Aeroport, AeroportPhoto, Flight, Plane, Seat, Ticket, Profile
 from airtickets.serializers import AeroportSerializer, AeroportPhotoSerializer, FlightSerializer, PlaneSerializer, SeatSerializer, TicketSerializer, ClientSerializer
 
+from rest_framework.permissions import IsAuthenticated
+
 
 class AeroportViewSet(
     mixins.CreateModelMixin,
@@ -83,6 +85,24 @@ class TicketViewSet(
 ):
     queryset = Ticket.objects.all()
     serializer_class = TicketSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        qs = super().get_queryset().select_related(
+            'client',
+            'flight',
+            'seat'
+        )
+
+        if self.request.user.is_superuser:
+            client_id = self.request.query_params.get('client')
+
+            if client_id:
+                qs = qs.filter(client_id=client_id)
+
+            return qs
+
+        return qs.filter(client=self.request.user)
 
 
 class ClientViewSet(

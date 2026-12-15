@@ -25,8 +25,8 @@ class PlaneSerializer(serializers.ModelSerializer):
 
 
 class FlightSerializer(serializers.ModelSerializer):
-    depature_aeroport_instance = AeroportSerializer(source='depature_aeroport', read_only=True)
-    arrival_aeroport_instance = AeroportSerializer(source='arrival_aeroport', read_only=True)
+    departure_airport = AeroportSerializer(source='depature_aeroport', read_only=True)
+    arrival_airport = AeroportSerializer(source='arrival_aeroport', read_only=True)
     plane_instance = PlaneSerializer(source='plane', read_only=True)
 
     class Meta:
@@ -40,11 +40,6 @@ class SeatSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
-class TicketSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Ticket
-        fields = '__all__'
-
 
 class ClientSerializer(serializers.ModelSerializer):
     role = serializers.SerializerMethodField("get_role")
@@ -55,3 +50,19 @@ class ClientSerializer(serializers.ModelSerializer):
 
     def get_role(self, instance):
         return instance.profile.role
+
+
+class TicketSerializer(serializers.ModelSerializer):
+    client = serializers.PrimaryKeyRelatedField(read_only=True)
+    client_instance = ClientSerializer(source='client', read_only=True)
+    flight_instance = FlightSerializer(source='flight', read_only=True)
+    seat_instance = SeatSerializer(source='seat', read_only=True)
+
+    def create(self, validated_data):
+        validated_data['client'] = self.context['request'].user
+        return super().create(validated_data)
+
+    class Meta:
+        model = Ticket
+        fields = '__all__'
+

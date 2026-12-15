@@ -167,9 +167,14 @@ onBeforeMount(() => {
             <div class="card-body d-flex justify-content-between align-items-center">
                 <div>
                     <h5 class="mb-1">Билет №{{ item.id }}</h5>
-                    <div>Клиент: {{ item.client }}</div>
-                    <div>Рейс: {{ item.flight }}</div>
-                    <div>Место: {{ item.seat }}</div>
+                    <div>Клиент: {{ item.client_instance.username  }}</div>
+                    <div>
+                        <div>
+                            Рейс: {{ item.flight_instance.departure_airport.city }}
+                            -> {{ item.flight_instance.arrival_airport.city }}
+                        </div>
+                    </div>
+                    <div>Место: {{ item.seat_instance.row_number }}{{ item.seat_instance.seat_letter }}</div>
                     <div>Цена: {{ item.price }}</div>
                     <div>Дата покупки: {{ item.purchase_date }}</div>
                 </div>
