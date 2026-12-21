@@ -1,3 +1,4 @@
+
 <script setup>
 import { ref, onBeforeMount } from 'vue';
 import axios from 'axios';
@@ -14,6 +15,9 @@ const aeroportEditPictureRef = ref();
 const aeroportAddImageUrl = ref();
 const aeroportEditImageUrl = ref();
 const selectedImage = ref();
+
+const album = ref([]);
+const selectedAeroport = ref(null);
 
 const albumAddPictureRef = ref();
 const albumAddImageUrl = ref();
@@ -110,6 +114,16 @@ async function onUpdateAeroport() {
 
 function onImageClick(image) {
     selectedImage.value = image;
+}
+
+async function onAeroportImagesClick(aeroport) {
+    selectedAeroport.value = aeroport;
+
+    const r = await axios.get('/api/aeroport_photos/');
+
+    album.value = r.data.results.filter(
+        item => item.aeroport == aeroport.id
+    );
 }
 
 function onAlbumModelOpen(aeroport) {
@@ -273,6 +287,15 @@ onBeforeMount(() => {
                 </div>
 
                 <div class="d-flex gap-2">
+                    <button
+                        class="btn btn-info"
+                        data-bs-toggle="modal"
+                        data-bs-target="#aeroportImages"
+                        @click="onAeroportImagesClick(item)"
+                    >
+                        Просмотр альбома
+                    </button>
+
                     <button
                         class="btn btn-warning"
                         @click="onAlbumModelOpen(item)"
@@ -460,6 +483,84 @@ onBeforeMount(() => {
             </div>
         </div>
 
+        <div class="modal fade" id="aeroportImages" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            Альбом аэропорта {{ selectedAeroport ? selectedAeroport.name : '' }}
+                        </h5>
+
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Закрыть"
+                        ></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div v-if="album.length === 0" class="text-center">
+                            В альбоме пока нет фотографий
+                        </div>
+
+                        <div
+                            v-else
+                            id="carouselAeroport"
+                            class="carousel carousel-dark slide"
+                            data-bs-ride="carousel"
+                        >
+                            <div class="carousel-inner">
+                                <div
+                                    class="carousel-item"
+                                    :class="{ active: index == 0 }"
+                                    v-for="(image, index) in album"
+                                    :key="image.id"
+                                >
+                                    <img
+                                        :src="image.image"
+                                        class="carousel-image"
+                                    />
+                                </div>
+                            </div>
+
+                            <button
+                                class="carousel-control-prev"
+                                type="button"
+                                data-bs-target="#carouselAeroport"
+                                data-bs-slide="prev"
+                            >
+                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Предыдущий</span>
+                            </button>
+
+                            <button
+                                class="carousel-control-next"
+                                type="button"
+                                data-bs-target="#carouselAeroport"
+                                data-bs-slide="next"
+                            >
+                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Следующий</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal"
+                        >
+                            Закрыть
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
         <div class="modal fade" id="imageModal" tabindex="-1">
             <div class="modal-dialog modal-lg modal-dialog-centered">
                 <div class="modal-content">
@@ -477,4 +578,11 @@ onBeforeMount(() => {
 </template>
 
 <style>
+.carousel-image {
+    width: 100%;
+    height: 450px;
+    object-fit: contain;
+    object-position: center;
+    margin: 0 auto;
+}
 </style>

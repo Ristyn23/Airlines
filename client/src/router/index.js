@@ -6,7 +6,6 @@ import FlightsPage from '@/pages/FlightsPage.vue'
 import SeatsPage from '@/pages/SeatsPage.vue'
 import TicketPage from '@/pages/TicketPage.vue'
 import AeroportPage from '@/pages/AeroportsPage.vue'
-import AeroportAlbumPage from '@/pages/AlbumPage.vue'
 
 import { createRouter, createWebHistory } from 'vue-router'
 
@@ -46,10 +45,6 @@ const router = createRouter({
     {
     path: "/aeroports",
     component: AeroportPage
-    },
-    {
-    path: "/aeroport-album",
-    component: AeroportAlbumPage
     }
   ],
 })

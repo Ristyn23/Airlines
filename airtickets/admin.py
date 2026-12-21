@@ -1,9 +1,18 @@
+
 from django.contrib import admin
-from .models import Aeroport, Plane, Flight, Profile, Seat, Ticket
+from .models import Aeroport, AeroportPhoto, Plane, Flight, Profile, Seat, Ticket
+
 
 @admin.register(Aeroport)
 class AeroportAdmin(admin.ModelAdmin):
     list_display = ['id', 'name', 'city', 'country', 'iata_code']
+
+
+@admin.register(AeroportPhoto)
+class AeroportPhotoAdmin(admin.ModelAdmin):
+    list_display = ['id', 'aeroport']
+    list_display_links = ('aeroport', )
+
 
 @admin.register(Plane)
 class PlaneAdmin(admin.ModelAdmin):
@@ -15,7 +24,7 @@ class FlightAdmin(admin.ModelAdmin):
 
 @admin.register(Seat)
 class SeatAdmin(admin.ModelAdmin):
-    list_display = ['id', 'plane', 'row_number', 'seat_letter'] 
+    list_display = ['id', 'plane', 'row_number', 'seat_letter']
 
 @admin.register(Ticket)
 class TicketAdmin(admin.ModelAdmin):

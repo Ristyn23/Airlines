@@ -50,9 +50,6 @@ async function onLoginButtonClick() {
                     <li class="nav-item">
                         <router-link class="nav-link" to="/aeroports">Аэропорты</router-link>
                     </li>
-                    <li class="nav-item">
-                    <router-link class="nav-link" to="/aeroport-album"> Альбом </router-link>
-                    </li>
                 </ul>
 
                 <!-- <div v-if="isAuthenticated" role="search">
