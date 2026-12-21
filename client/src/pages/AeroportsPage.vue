@@ -7,6 +7,7 @@ const aeroporti = ref([]);
 const aeroportToAdd = ref({});
 const aeroportToEdit = ref({});
 const statistics = ref({});
+const filters = ref({ name: '', city: '', country: '', iata_code: '' });
 const showStatistic = ref(false);
 
 const aeroportPictureRef = ref();
@@ -24,11 +25,16 @@ const albumAddImageUrl = ref();
 const aeroportForAlbumAdd = ref(null);
 
 async function fetchAeroports() {
-    const r = await axios.get('/api/aeroports/');
+    const params = { ...filters.value };
+    const r = await axios.get('/api/aeroports/', { params });
     aeroporti.value = r.data.results;
-
-    const stats = await axios.get('/api/aeroports/stats/');
+    const stats = await axios.get('/api/aeroports/stats/', { params });
     statistics.value = stats.data;
+}
+
+function dropFilters() {
+    filters.value = { name: '', city: '', country: '', iata_code: '' };
+    fetchAeroports();
 }
 
 async function onAeroportAdd() {
@@ -187,72 +193,50 @@ onBeforeMount(() => {
             Количество аэропортов: {{ statistics.count }}
         </div>
 
+        <div class="row g-2 mb-3">
+            <div class="col"><input type="text" class="form-control" placeholder="Название аэропорта" v-model="filters.name" @input="fetchAeroports" /></div>
+            <div class="col"><input type="text" class="form-control" placeholder="Город" v-model="filters.city" @input="fetchAeroports" /></div>
+            <div class="col"><input type="text" class="form-control" placeholder="Страна" v-model="filters.country" @input="fetchAeroports" /></div>
+            <div class="col"><input type="text" class="form-control" placeholder="IATA-код" v-model="filters.iata_code" @input="fetchAeroports" /></div>
+            <div class="col-auto"><button type="button" class="btn btn-secondary h-100" @click="dropFilters">Сбросить фильтры</button></div>
+        </div>
+
         <form @submit.prevent.stop="onAeroportAdd">
             <div class="row g-2 mb-3">
                 <div class="col">
                     <div class="form-floating">
-                        <input
-                            type="text"
-                            class="form-control"
-                            v-model="aeroportToAdd.name"
-                            required
-                        />
+                        <input type="text" class="form-control" v-model="aeroportToAdd.name" required />
                         <label>Название аэропорта</label>
                     </div>
                 </div>
 
                 <div class="col">
                     <div class="form-floating">
-                        <input
-                            type="text"
-                            class="form-control"
-                            v-model="aeroportToAdd.city"
-                            required
-                        />
+                        <input type="text" class="form-control" v-model="aeroportToAdd.city" required />
                         <label>Город</label>
                     </div>
                 </div>
 
                 <div class="col">
                     <div class="form-floating">
-                        <input
-                            type="text"
-                            class="form-control"
-                            v-model="aeroportToAdd.country"
-                            required
-                        />
+                        <input type="text" class="form-control" v-model="aeroportToAdd.country" required />
                         <label>Страна</label>
                     </div>
                 </div>
 
                 <div class="col">
                     <div class="form-floating">
-                        <input
-                            type="text"
-                            class="form-control"
-                            v-model="aeroportToAdd.iata_code"
-                            required
-                        />
+                        <input type="text" class="form-control" v-model="aeroportToAdd.iata_code" required />
                         <label>IATA код</label>
                     </div>
                 </div>
 
                 <div class="col-auto">
-                    <input
-                        class="form-control"
-                        type="file"
-                        ref="aeroportPictureRef"
-                        accept="image/*"
-                        @change="aeroportAddPictureChange"
-                    />
+                    <input class="form-control" type="file" ref="aeroportPictureRef" accept="image/*" @change="aeroportAddPictureChange" />
                 </div>
 
                 <div class="col-auto" v-if="aeroportAddImageUrl">
-                    <img
-                        :src="aeroportAddImageUrl"
-                        style="max-height: 60px;"
-                        alt=""
-                    />
+                    <img :src="aeroportAddImageUrl" style="max-height: 60px;" alt="" />
                 </div>
 
                 <div class="col-auto">
@@ -263,11 +247,7 @@ onBeforeMount(() => {
             </div>
         </form>
 
-        <div
-            v-for="item in aeroporti"
-            :key="item.id"
-            class="card mb-2"
-        >
+        <div v-for="item in aeroporti" :key="item.id" class="card mb-2">
             <div class="card-body d-flex justify-content-between align-items-center">
                 <div>
                     <h5 class="mb-1">{{ item.name }}</h5>
@@ -275,49 +255,24 @@ onBeforeMount(() => {
                     <div>{{ item.iata_code }}</div>
 
                     <div v-if="item.image">
-                        <img
-                            :src="item.image"
-                            style="max-height: 100px; cursor: pointer;"
-                            alt=""
-                            @click="onImageClick(item.image)"
-                            data-bs-toggle="modal"
-                            data-bs-target="#imageModal"
-                        />
+                        <img :src="item.image" style="max-height: 100px; cursor: pointer;" alt="" @click="onImageClick(item.image)" data-bs-toggle="modal" data-bs-target="#imageModal" />
                     </div>
                 </div>
 
                 <div class="d-flex gap-2">
-                    <button
-                        class="btn btn-info"
-                        data-bs-toggle="modal"
-                        data-bs-target="#aeroportImages"
-                        @click="onAeroportImagesClick(item)"
-                    >
+                    <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#aeroportImages" @click="onAeroportImagesClick(item)">
                         Просмотр альбома
                     </button>
 
-                    <button
-                        class="btn btn-warning"
-                        @click="onAlbumModelOpen(item)"
-                        data-bs-toggle="modal"
-                        data-bs-target="#addAlbum"
-                    >
+                    <button class="btn btn-warning" @click="onAlbumModelOpen(item)" data-bs-toggle="modal" data-bs-target="#addAlbum">
                         Добавить фото в альбом
                     </button>
 
-                    <button
-                        class="btn btn-success"
-                        @click="onAeroportEditClick(item)"
-                        data-bs-toggle="modal"
-                        data-bs-target="#editAeroportModal"
-                    >
+                    <button class="btn btn-success" @click="onAeroportEditClick(item)" data-bs-toggle="modal" data-bs-target="#editAeroportModal">
                         Редактировать
                     </button>
 
-                    <button
-                        class="btn btn-danger"
-                        @click="onRemoveClick(item)"
-                    >
+                    <button class="btn btn-danger" @click="onRemoveClick(item)">
                         Удалить
                     </button>
                 </div>
@@ -332,95 +287,56 @@ onBeforeMount(() => {
                             Редактировать аэропорт
                         </h1>
 
-                        <button
-                            type="button"
-                            class="btn-close"
-                            data-bs-dismiss="modal"
-                        ></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
 
                     <div class="modal-body">
                         <div class="row g-2">
                             <div class="col-12">
                                 <div class="form-floating">
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        v-model="aeroportToEdit.name"
-                                    />
+                                    <input type="text" class="form-control" v-model="aeroportToEdit.name" />
                                     <label>Название аэропорта</label>
                                 </div>
                             </div>
 
                             <div class="col-12">
                                 <div class="form-floating">
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        v-model="aeroportToEdit.city"
-                                    />
+                                    <input type="text" class="form-control" v-model="aeroportToEdit.city" />
                                     <label>Город</label>
                                 </div>
                             </div>
 
                             <div class="col-12">
                                 <div class="form-floating">
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        v-model="aeroportToEdit.country"
-                                    />
+                                    <input type="text" class="form-control" v-model="aeroportToEdit.country" />
                                     <label>Страна</label>
                                 </div>
                             </div>
 
                             <div class="col-12">
                                 <div class="form-floating">
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        v-model="aeroportToEdit.iata_code"
-                                    />
+                                    <input type="text" class="form-control" v-model="aeroportToEdit.iata_code" />
                                     <label>IATA код</label>
                                 </div>
                             </div>
 
                             <div class="col-12">
                                 <label class="form-label">Изображение</label>
-                                <input
-                                    class="form-control"
-                                    type="file"
-                                    ref="aeroportEditPictureRef"
-                                    accept="image/*"
-                                    @change="aeroportEditPictureChange"
-                                />
+                                <input class="form-control" type="file" ref="aeroportEditPictureRef" accept="image/*" @change="aeroportEditPictureChange" />
                             </div>
 
                             <div class="col-12" v-if="aeroportEditImageUrl">
-                                <img
-                                    :src="aeroportEditImageUrl"
-                                    style="max-height: 100px;"
-                                    alt=""
-                                />
+                                <img :src="aeroportEditImageUrl" style="max-height: 100px;" alt="" />
                             </div>
                         </div>
                     </div>
 
                     <div class="modal-footer">
-                        <button
-                            type="button"
-                            class="btn btn-secondary"
-                            data-bs-dismiss="modal"
-                        >
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                             Закрыть
                         </button>
 
-                        <button
-                            type="button"
-                            class="btn btn-primary"
-                            data-bs-dismiss="modal"
-                            @click="onUpdateAeroport"
-                        >
+                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal" @click="onUpdateAeroport">
                             Сохранить
                         </button>
                     </div>
@@ -436,46 +352,23 @@ onBeforeMount(() => {
                             Добавить фото в альбом
                         </h1>
 
-                        <button
-                            type="button"
-                            class="btn-close"
-                            data-bs-dismiss="modal"
-                        ></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
 
                     <div class="modal-body">
-                        <input
-                            type="file"
-                            class="form-control"
-                            ref="albumAddPictureRef"
-                            accept="image/*"
-                            @change="albumAddPictureChange"
-                        />
+                        <input type="file" class="form-control" ref="albumAddPictureRef" accept="image/*" @change="albumAddPictureChange" />
 
                         <div class="mt-3" v-if="albumAddImageUrl">
-                            <img
-                                :src="albumAddImageUrl"
-                                style="max-height: 150px;"
-                                alt=""
-                            />
+                            <img :src="albumAddImageUrl" style="max-height: 150px;" alt="" />
                         </div>
                     </div>
 
                     <div class="modal-footer">
-                        <button
-                            type="button"
-                            class="btn btn-secondary"
-                            data-bs-dismiss="modal"
-                        >
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                             Закрыть
                         </button>
 
-                        <button
-                            type="button"
-                            class="btn btn-primary"
-                            data-bs-dismiss="modal"
-                            @click="onAlbumAdd"
-                        >
+                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal" @click="onAlbumAdd">
                             Сохранить
                         </button>
                     </div>
@@ -492,12 +385,7 @@ onBeforeMount(() => {
                             Альбом аэропорта {{ selectedAeroport ? selectedAeroport.name : '' }}
                         </h5>
 
-                        <button
-                            type="button"
-                            class="btn-close"
-                            data-bs-dismiss="modal"
-                            aria-label="Закрыть"
-                        ></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
                     </div>
 
                     <div class="modal-body">
@@ -505,42 +393,19 @@ onBeforeMount(() => {
                             В альбоме пока нет фотографий
                         </div>
 
-                        <div
-                            v-else
-                            id="carouselAeroport"
-                            class="carousel carousel-dark slide"
-                            data-bs-ride="carousel"
-                        >
+                        <div v-else id="carouselAeroport" class="carousel carousel-dark slide" data-bs-ride="carousel">
                             <div class="carousel-inner">
-                                <div
-                                    class="carousel-item"
-                                    :class="{ active: index == 0 }"
-                                    v-for="(image, index) in album"
-                                    :key="image.id"
-                                >
-                                    <img
-                                        :src="image.image"
-                                        class="carousel-image"
-                                    />
+                                <div class="carousel-item" :class="{ active: index == 0 }" v-for="(image, index) in album" :key="image.id">
+                                    <img :src="image.image" class="carousel-image" />
                                 </div>
                             </div>
 
-                            <button
-                                class="carousel-control-prev"
-                                type="button"
-                                data-bs-target="#carouselAeroport"
-                                data-bs-slide="prev"
-                            >
+                            <button class="carousel-control-prev" type="button" data-bs-target="#carouselAeroport" data-bs-slide="prev">
                                 <span class="carousel-control-prev-icon" aria-hidden="true"></span>
                                 <span class="visually-hidden">Предыдущий</span>
                             </button>
 
-                            <button
-                                class="carousel-control-next"
-                                type="button"
-                                data-bs-target="#carouselAeroport"
-                                data-bs-slide="next"
-                            >
+                            <button class="carousel-control-next" type="button" data-bs-target="#carouselAeroport" data-bs-slide="next">
                                 <span class="carousel-control-next-icon" aria-hidden="true"></span>
                                 <span class="visually-hidden">Следующий</span>
                             </button>
@@ -548,11 +413,7 @@ onBeforeMount(() => {
                     </div>
 
                     <div class="modal-footer">
-                        <button
-                            type="button"
-                            class="btn btn-secondary"
-                            data-bs-dismiss="modal"
-                        >
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                             Закрыть
                         </button>
                     </div>
@@ -565,11 +426,7 @@ onBeforeMount(() => {
             <div class="modal-dialog modal-lg modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-body text-center">
-                        <img
-                            :src="selectedImage"
-                            class="img-fluid"
-                            alt=""
-                        />
+                        <img :src="selectedImage" class="img-fluid" alt="" />
                     </div>
                 </div>
             </div>

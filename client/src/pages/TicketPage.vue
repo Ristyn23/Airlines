@@ -1,3 +1,4 @@
+
 <script setup>
 import { ref, onBeforeMount } from 'vue';
 import axios from 'axios';
@@ -5,6 +6,7 @@ import useProfileStore from '@/stores/profileStore';
 
 const profileStore = useProfileStore();
 const selectedClientId = ref('');
+const filters = ref({ ticket_id: '', flight: '', seat: '', flight_price: '', purchase_date: '' });
 
 const tickets = ref([]);
 const statistics = ref({});
@@ -16,7 +18,7 @@ const ticketToAdd = ref({});
 const ticketToEdit = ref({});
 
 async function fetchTickets() {
-    const params = {};
+    const params = { ...filters.value };
 
     if (profileStore.isSuperuser && selectedClientId.value) {
         params.client = selectedClientId.value;
@@ -26,6 +28,12 @@ async function fetchTickets() {
     tickets.value = r.data.results;
     const stats = await axios.get('/api/tickets/stats/', { params });
     statistics.value = stats.data;
+}
+
+function dropFilters() {
+    filters.value = { ticket_id: '', flight: '', seat: '', flight_price: '', purchase_date: '' };
+    selectedClientId.value = '';
+    fetchTickets();
 }
 
 async function fetchClients() {
@@ -84,36 +92,29 @@ onBeforeMount(() => {
         </div>
 
         <div v-if="profileStore.isSuperuser" class="mb-3">
-            <select
-                class="form-select"
-                v-model="selectedClientId"
-                @change="fetchTickets"
-            >
+            <select class="form-select" v-model="selectedClientId" @change="fetchTickets">
                 <option value="">Все клиенты</option>
-                <option
-                    v-for="client in clients"
-                    :key="client.id"
-                    :value="client.id"
-                >
+                <option v-for="client in clients" :key="client.id" :value="client.id">
                     {{ client.username }}
                 </option>
             </select>
+        </div>
+
+        <div class="row g-2 mb-3">
+            <div class="col"><input type="number" class="form-control" placeholder="Номер билета" v-model="filters.ticket_id" @input="fetchTickets" /></div>
+            <div class="col"><select class="form-select" v-model="filters.flight" @change="fetchTickets"><option value="">Рейс</option><option v-for="item in flights" :key="item.id" :value="item.id">{{ item.number }}</option></select></div>
+            <div class="col"><select class="form-select" v-model="filters.seat" @change="fetchTickets"><option value="">Место</option><option v-for="item in seats" :key="item.id" :value="item.id">{{ item.row_number }}{{ item.seat_letter }}</option></select></div>
+            <div class="col"><input type="number" step="0.01" class="form-control" placeholder="Цена" v-model="filters.flight_price" @input="fetchTickets" /></div>
+            <div class="col"><input type="date" class="form-control" title="Дата покупки" v-model="filters.purchase_date" @change="fetchTickets" /></div>
+            <div class="col-auto"><button type="button" class="btn btn-secondary h-100" @click="dropFilters">Сбросить фильтры</button></div>
         </div>
 
         <form @submit.prevent.stop="onTicketAdd">
             <div class="row g-2 mb-3">
                 <div class="col">
                     <div class="form-floating">
-                        <select
-                            class="form-select"
-                            v-model="ticketToAdd.flight"
-                            required
-                        >
-                            <option
-                                :value="item.id"
-                                v-for="item in flights"
-                                :key="item.id"
-                            >
+                        <select class="form-select" v-model="ticketToAdd.flight" required>
+                            <option :value="item.id" v-for="item in flights" :key="item.id">
                                 {{ item.number }}
                             </option>
                         </select>
@@ -123,16 +124,8 @@ onBeforeMount(() => {
 
                 <div class="col">
                     <div class="form-floating">
-                        <select
-                            class="form-select"
-                            v-model="ticketToAdd.seat"
-                            required
-                        >
-                            <option
-                                :value="item.id"
-                                v-for="item in seats"
-                                :key="item.id"
-                            >
+                        <select class="form-select" v-model="ticketToAdd.seat" required>
+                            <option :value="item.id" v-for="item in seats" :key="item.id">
                                 {{ item.row_number }}{{ item.seat_letter }}
                             </option>
                         </select>
@@ -148,11 +141,7 @@ onBeforeMount(() => {
             </div>
         </form>
 
-        <div
-            v-for="item in tickets"
-            :key="item.id"
-            class="card mb-2"
-        >
+        <div v-for="item in tickets" :key="item.id" class="card mb-2">
             <div class="card-body d-flex justify-content-between align-items-center">
                 <div>
                     <h5 class="mb-1">Билет №{{ item.id }}</h5>
@@ -169,19 +158,11 @@ onBeforeMount(() => {
                 </div>
 
                 <div class="d-flex gap-2">
-                    <button
-                        class="btn btn-success"
-                        @click="onTicketEditClick(item)"
-                        data-bs-toggle="modal"
-                        data-bs-target="#editTicketModal"
-                    >
+                    <button class="btn btn-success" @click="onTicketEditClick(item)" data-bs-toggle="modal" data-bs-target="#editTicketModal">
                         Редактировать
                     </button>
 
-                    <button
-                        class="btn btn-danger"
-                        @click="onRemoveClick(item)"
-                    >
+                    <button class="btn btn-danger" @click="onRemoveClick(item)">
                         Удалить
                     </button>
                 </div>
@@ -196,27 +177,15 @@ onBeforeMount(() => {
                             Редактировать билет
                         </h1>
 
-                        <button
-                            type="button"
-                            class="btn-close"
-                            data-bs-dismiss="modal"
-                            aria-label="Close"
-                        ></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
 
                     <div class="modal-body">
                         <div class="row g-2">
                             <div class="col-12">
                                 <div class="form-floating">
-                                    <select
-                                        class="form-select"
-                                        v-model="ticketToEdit.flight"
-                                    >
-                                        <option
-                                            :value="item.id"
-                                            v-for="item in flights"
-                                            :key="item.id"
-                                        >
+                                    <select class="form-select" v-model="ticketToEdit.flight">
+                                        <option :value="item.id" v-for="item in flights" :key="item.id">
                                             {{ item.number }}
                                         </option>
                                     </select>
@@ -226,15 +195,8 @@ onBeforeMount(() => {
 
                             <div class="col-12">
                                 <div class="form-floating">
-                                    <select
-                                        class="form-select"
-                                        v-model="ticketToEdit.seat"
-                                    >
-                                        <option
-                                            :value="item.id"
-                                            v-for="item in seats"
-                                            :key="item.id"
-                                        >
+                                    <select class="form-select" v-model="ticketToEdit.seat">
+                                        <option :value="item.id" v-for="item in seats" :key="item.id">
                                             {{ item.row_number }}{{ item.seat_letter }}
                                         </option>
                                     </select>
@@ -245,20 +207,11 @@ onBeforeMount(() => {
                     </div>
 
                     <div class="modal-footer">
-                        <button
-                            type="button"
-                            class="btn btn-secondary"
-                            data-bs-dismiss="modal"
-                        >
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                             Закрыть
                         </button>
 
-                        <button
-                            type="button"
-                            class="btn btn-primary"
-                            data-bs-dismiss="modal"
-                            @click="onUpdateTicket"
-                        >
+                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal" @click="onUpdateTicket">
                             Сохранить
                         </button>
                     </div>

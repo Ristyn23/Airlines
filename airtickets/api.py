@@ -1,3 +1,4 @@
+
 from rest_framework.viewsets import GenericViewSet
 from rest_framework import mixins
 from rest_framework.decorators import action
@@ -27,6 +28,24 @@ class AeroportViewSet(
     queryset = Aeroport.objects.all()
     serializer_class = AeroportSerializer
 
+    def get_queryset(self):
+        qs = super().get_queryset()
+        name = self.request.query_params.get('name')
+        city = self.request.query_params.get('city')
+        country = self.request.query_params.get('country')
+        iata_code = self.request.query_params.get('iata_code')
+
+        if name:
+            qs = qs.filter(name__icontains=name)
+        if city:
+            qs = qs.filter(city__icontains=city)
+        if country:
+            qs = qs.filter(country__icontains=country)
+        if iata_code:
+            qs = qs.filter(iata_code__icontains=iata_code)
+
+        return qs
+
     class StatsSerializer(serializers.Serializer):
         count = serializers.IntegerField()
 
@@ -49,6 +68,7 @@ class AeroportPhotoViewSet(
     queryset = AeroportPhoto.objects.all()
     serializer_class = AeroportPhotoSerializer
 
+
 class FlightViewSet(
     mixins.CreateModelMixin,
     mixins.DestroyModelMixin,
@@ -59,6 +79,39 @@ class FlightViewSet(
 ):
     queryset = Flight.objects.all()
     serializer_class = FlightSerializer
+
+    def get_queryset(self):
+        qs = super().get_queryset().select_related('depature_aeroport', 'arrival_aeroport', 'plane')
+        number = self.request.query_params.get('number')
+        depature_aeroport = self.request.query_params.get('depature_aeroport')
+        arrival_aeroport = self.request.query_params.get('arrival_aeroport')
+        plane = self.request.query_params.get('plane')
+        depature_date = self.request.query_params.get('depature_date')
+        arrival_date = self.request.query_params.get('arrival_date')
+        price = self.request.query_params.get('price')
+        depature_time = self.request.query_params.get('depature_time')
+        arrival_time = self.request.query_params.get('arrival_time')
+
+        if number:
+            qs = qs.filter(number__icontains=number)
+        if depature_aeroport:
+            qs = qs.filter(depature_aeroport_id=depature_aeroport)
+        if arrival_aeroport:
+            qs = qs.filter(arrival_aeroport_id=arrival_aeroport)
+        if plane:
+            qs = qs.filter(plane_id=plane)
+        if depature_date:
+            qs = qs.filter(depature_date=depature_date)
+        if arrival_date:
+            qs = qs.filter(arrival_date=arrival_date)
+        if price:
+            qs = qs.filter(price=price)
+        if depature_time:
+            qs = qs.filter(depature_time=depature_time)
+        if arrival_time:
+            qs = qs.filter(arrival_time=arrival_time)
+
+        return qs
 
     class StatsSerializer(serializers.Serializer):
         count = serializers.IntegerField()
@@ -88,6 +141,18 @@ class PlaneViewSet(
     queryset = Plane.objects.all()
     serializer_class = PlaneSerializer
 
+    def get_queryset(self):
+        qs = super().get_queryset()
+        model = self.request.query_params.get('model')
+        board_number = self.request.query_params.get('board_number')
+
+        if model:
+            qs = qs.filter(model__icontains=model)
+        if board_number:
+            qs = qs.filter(board_number__icontains=board_number)
+
+        return qs
+
     class StatsSerializer(serializers.Serializer):
         count = serializers.IntegerField()
 
@@ -109,6 +174,21 @@ class SeatViewSet(
 ):
     queryset = Seat.objects.all()
     serializer_class = SeatSerializer
+
+    def get_queryset(self):
+        qs = super().get_queryset().select_related('plane')
+        plane = self.request.query_params.get('plane')
+        row_number = self.request.query_params.get('row_number')
+        seat_letter = self.request.query_params.get('seat_letter')
+
+        if plane:
+            qs = qs.filter(plane_id=plane)
+        if row_number:
+            qs = qs.filter(row_number=row_number)
+        if seat_letter:
+            qs = qs.filter(seat_letter__icontains=seat_letter)
+
+        return qs
 
     class StatsSerializer(serializers.Serializer):
         count = serializers.IntegerField()
@@ -148,13 +228,29 @@ class TicketViewSet(
 
         if self.request.user.is_superuser:
             client_id = self.request.query_params.get('client')
-
             if client_id:
                 qs = qs.filter(client_id=client_id)
+        else:
+            qs = qs.filter(client=self.request.user)
 
-            return qs
+        flight = self.request.query_params.get('flight')
+        seat = self.request.query_params.get('seat')
+        purchase_date = self.request.query_params.get('purchase_date')
+        ticket_id = self.request.query_params.get('ticket_id')
+        flight_price = self.request.query_params.get('flight_price')
 
-        return qs.filter(client=self.request.user)
+        if ticket_id:
+            qs = qs.filter(id=ticket_id)
+        if flight_price:
+            qs = qs.filter(flight__price=flight_price)
+        if flight:
+            qs = qs.filter(flight_id=flight)
+        if seat:
+            qs = qs.filter(seat_id=seat)
+        if purchase_date:
+            qs = qs.filter(purchase_date=purchase_date)
+
+        return qs
 
     class StatsSerializer(serializers.Serializer):
         count = serializers.IntegerField()
@@ -176,8 +272,6 @@ class ClientViewSet(
     serializer_class = ClientSerializer
     pagination_class = pagination.PageNumberPagination
     permission_classes = [IsAuthenticated]
-
-
 
     class StatsSerializer(serializers.Serializer):
         count = serializers.IntegerField()
@@ -255,5 +349,5 @@ class ProfileViewSet(GenericViewSet):
         return Response()
 
     @action(detail=False, url_path="activate_user", methods=['POST'])
-    def activate_user(self, *args, **kwargs):
+    def activate_user(self, request, *args, **kwargs):
         pass

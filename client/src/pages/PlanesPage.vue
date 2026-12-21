@@ -1,9 +1,11 @@
+
 <script setup>
 import { ref, onBeforeMount } from 'vue';
 import axios from 'axios';
 
 const planes = ref([]);
 const statistics = ref({});
+const filters = ref({ model: '', board_number: '' });
 const planeToAdd = ref({});
 const planeToEdit = ref({});
 
@@ -15,10 +17,16 @@ const planeEditImageUrl = ref();
 const selectedImage = ref();
 
 async function fetchPlanes() {
-    const r = await axios.get('/api/planes/');
+    const params = { ...filters.value };
+    const r = await axios.get('/api/planes/', { params });
     planes.value = r.data.results;
-    const stats = await axios.get('/api/planes/stats/');
+    const stats = await axios.get('/api/planes/stats/', { params });
     statistics.value = stats.data;
+}
+
+function dropFilters() {
+    filters.value = { model: '', board_number: '' };
+    fetchPlanes();
 }
 
 async function onPlaneAdd() {
@@ -107,48 +115,34 @@ onBeforeMount(() => {
             Количество самолётов: {{ statistics.count }}
         </div>
 
+        <div class="row g-2 mb-3">
+            <div class="col"><input type="text" class="form-control" placeholder="Модель самолёта" v-model="filters.model" @input="fetchPlanes" /></div>
+            <div class="col"><input type="text" class="form-control" placeholder="Бортовой номер" v-model="filters.board_number" @input="fetchPlanes" /></div>
+            <div class="col-auto"><button type="button" class="btn btn-secondary h-100" @click="dropFilters">Сбросить фильтры</button></div>
+        </div>
+
         <form @submit.prevent.stop="onPlaneAdd">
             <div class="row g-2 mb-3">
                 <div class="col">
                     <div class="form-floating">
-                        <input
-                            type="text"
-                            class="form-control"
-                            v-model="planeToAdd.model"
-                            required
-                        />
+                        <input type="text" class="form-control" v-model="planeToAdd.model" required />
                         <label>Модель самолёта</label>
                     </div>
                 </div>
 
                 <div class="col">
                     <div class="form-floating">
-                        <input
-                            type="text"
-                            class="form-control"
-                            v-model="planeToAdd.board_number"
-                            required
-                        />
+                        <input type="text" class="form-control" v-model="planeToAdd.board_number" required />
                         <label>Бортовой номер</label>
                     </div>
                 </div>
 
                 <div class="col-auto">
-                    <input
-                        class="form-control"
-                        type="file"
-                        ref="planePictureRef"
-                        accept="image/*"
-                        @change="planeAddPictureChange"
-                    />
+                    <input class="form-control" type="file" ref="planePictureRef" accept="image/*" @change="planeAddPictureChange" />
                 </div>
 
                 <div class="col-auto" v-if="planeAddImageUrl">
-                    <img
-                        :src="planeAddImageUrl"
-                        style="max-height: 60px;"
-                        alt=""
-                    />
+                    <img :src="planeAddImageUrl" style="max-height: 60px;" alt="" />
                 </div>
 
                 <div class="col-auto">
@@ -159,42 +153,23 @@ onBeforeMount(() => {
             </div>
         </form>
 
-        <div
-            v-for="item in planes"
-            :key="item.id"
-            class="card mb-2"
-        >
+        <div v-for="item in planes" :key="item.id" class="card mb-2">
             <div class="card-body d-flex justify-content-between align-items-center">
                 <div>
                     <h5 class="mb-1">{{ item.model }}</h5>
                     <div>{{ item.board_number }}</div>
 
                     <div v-if="item.image">
-                        <img
-                            :src="item.image"
-                            style="max-height: 100px; cursor: pointer;"
-                            alt=""
-                            @click="onImageClick(item.image)"
-                            data-bs-toggle="modal"
-                            data-bs-target="#planeImageModal"
-                        />
+                        <img :src="item.image" style="max-height: 100px; cursor: pointer;" alt="" @click="onImageClick(item.image)" data-bs-toggle="modal" data-bs-target="#planeImageModal" />
                     </div>
                 </div>
 
                 <div class="d-flex gap-2">
-                    <button
-                        class="btn btn-success"
-                        @click="onPlaneEditClick(item)"
-                        data-bs-toggle="modal"
-                        data-bs-target="#editPlaneModal"
-                    >
+                    <button class="btn btn-success" @click="onPlaneEditClick(item)" data-bs-toggle="modal" data-bs-target="#editPlaneModal">
                         Редактировать
                     </button>
 
-                    <button
-                        class="btn btn-danger"
-                        @click="onRemoveClick(item)"
-                    >
+                    <button class="btn btn-danger" @click="onRemoveClick(item)">
                         Удалить
                     </button>
                 </div>
@@ -209,74 +184,42 @@ onBeforeMount(() => {
                             Редактировать самолёт
                         </h1>
 
-                        <button
-                            type="button"
-                            class="btn-close"
-                            data-bs-dismiss="modal"
-                            aria-label="Close"
-                        ></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
 
                     <div class="modal-body">
                         <div class="row g-2">
                             <div class="col-12">
                                 <div class="form-floating">
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        v-model="planeToEdit.model"
-                                    />
+                                    <input type="text" class="form-control" v-model="planeToEdit.model" />
                                     <label>Модель самолёта</label>
                                 </div>
                             </div>
 
                             <div class="col-12">
                                 <div class="form-floating">
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        v-model="planeToEdit.board_number"
-                                    />
+                                    <input type="text" class="form-control" v-model="planeToEdit.board_number" />
                                     <label>Бортовой номер</label>
                                 </div>
                             </div>
 
                             <div class="col-12">
                                 <label class="form-label">Изображение</label>
-                                <input
-                                    class="form-control"
-                                    type="file"
-                                    ref="planeEditPictureRef"
-                                    accept="image/*"
-                                    @change="planeEditPictureChange"
-                                />
+                                <input class="form-control" type="file" ref="planeEditPictureRef" accept="image/*" @change="planeEditPictureChange" />
                             </div>
 
                             <div class="col-12" v-if="planeEditImageUrl">
-                                <img
-                                    :src="planeEditImageUrl"
-                                    style="max-height: 100px;"
-                                    alt=""
-                                />
+                                <img :src="planeEditImageUrl" style="max-height: 100px;" alt="" />
                             </div>
                         </div>
                     </div>
 
                     <div class="modal-footer">
-                        <button
-                            type="button"
-                            class="btn btn-secondary"
-                            data-bs-dismiss="modal"
-                        >
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                             Закрыть
                         </button>
 
-                        <button
-                            type="button"
-                            class="btn btn-primary"
-                            data-bs-dismiss="modal"
-                            @click="onUpdatePlane"
-                        >
+                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal" @click="onUpdatePlane">
                             Сохранить
                         </button>
                     </div>
@@ -288,11 +231,7 @@ onBeforeMount(() => {
             <div class="modal-dialog modal-lg modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-body text-center">
-                        <img
-                            :src="selectedImage"
-                            class="img-fluid"
-                            alt=""
-                        />
+                        <img :src="selectedImage" class="img-fluid" alt="" />
                     </div>
                 </div>
             </div>
