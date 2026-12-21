@@ -1,9 +1,9 @@
-
 <script setup>
 import { ref, onBeforeMount } from 'vue';
 import axios from 'axios';
 
 const flights = ref([]);
+const statistics = ref({});
 const aeroports = ref([]);
 const planes = ref([]);
 const flightToAdd = ref({});
@@ -12,6 +12,8 @@ const flightToEdit = ref({});
 async function fetchFlights() {
     const r = await axios.get('/api/flights/');
     flights.value = r.data.results;
+    const stats = await axios.get('/api/flights/stats/');
+    statistics.value = stats.data;
 }
 
 async function fetchAeroports() {
@@ -58,6 +60,15 @@ onBeforeMount(() => {
 <template>
     <div class="container mt-4">
         <h2>Рейсы</h2>
+
+        <div class="alert alert-light border mb-3">
+            <div>Количество рейсов: {{ statistics.count }}</div>
+            <div v-if="statistics.count > 0">
+                Средняя цена: {{ statistics.avg_price?.toFixed(2) }}
+                Минимальная цена: {{ statistics.min_price?.toFixed(2) }}
+                Максимальная цена: {{ statistics.max_price?.toFixed(2) }}
+            </div>
+        </div>
 
         <form @submit.prevent.stop="onFlightAdd">
             <div class="row g-2 mb-3">
@@ -193,7 +204,7 @@ onBeforeMount(() => {
                             >
                                 {{ item.price }}
                             </option>
-                        
+
                         <label>Стоим.</label>
                     </div>
                 </div>
@@ -384,7 +395,7 @@ onBeforeMount(() => {
                                     >
                                         {{ item.price }}
                                     </option>
-                                
+
                                     <label>Стоим.</label>
                                 </div>
                             </div>

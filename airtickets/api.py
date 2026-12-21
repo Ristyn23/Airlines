@@ -2,12 +2,13 @@ from rest_framework.viewsets import GenericViewSet
 from rest_framework import mixins
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework import pagination
+from rest_framework import pagination, serializers
 
 from django.contrib.auth.models import User
 from django.contrib.auth import logout as django_logout
 from django.contrib.auth import login as django_login
 from django.contrib.auth import authenticate
+from django.db.models import Count, Avg, Min, Max
 
 from airtickets.models import Aeroport, AeroportPhoto, Flight, Plane, Seat, Ticket, Profile
 from airtickets.serializers import AeroportSerializer, AeroportPhotoSerializer, FlightSerializer, PlaneSerializer, SeatSerializer, TicketSerializer, ClientSerializer
@@ -26,6 +27,17 @@ class AeroportViewSet(
     queryset = Aeroport.objects.all()
     serializer_class = AeroportSerializer
 
+    class StatsSerializer(serializers.Serializer):
+        count = serializers.IntegerField()
+
+    @action(detail=False, methods=['GET'], url_path='stats')
+    def get_stats(self, request, *args, **kwargs):
+        stats = self.get_queryset().aggregate(
+            count=Count("*")
+        )
+        return Response(self.StatsSerializer(instance=stats).data)
+
+
 class AeroportPhotoViewSet(
     mixins.CreateModelMixin,
     mixins.DestroyModelMixin,
@@ -37,7 +49,6 @@ class AeroportPhotoViewSet(
     queryset = AeroportPhoto.objects.all()
     serializer_class = AeroportPhotoSerializer
 
-
 class FlightViewSet(
     mixins.CreateModelMixin,
     mixins.DestroyModelMixin,
@@ -48,6 +59,22 @@ class FlightViewSet(
 ):
     queryset = Flight.objects.all()
     serializer_class = FlightSerializer
+
+    class StatsSerializer(serializers.Serializer):
+        count = serializers.IntegerField()
+        avg_price = serializers.FloatField(allow_null=True)
+        min_price = serializers.FloatField(allow_null=True)
+        max_price = serializers.FloatField(allow_null=True)
+
+    @action(detail=False, methods=['GET'], url_path='stats')
+    def get_stats(self, request, *args, **kwargs):
+        stats = self.get_queryset().aggregate(
+            count=Count("*"),
+            avg_price=Avg("price"),
+            min_price=Min("price"),
+            max_price=Max("price"),
+        )
+        return Response(self.StatsSerializer(instance=stats).data)
 
 
 class PlaneViewSet(
@@ -61,6 +88,16 @@ class PlaneViewSet(
     queryset = Plane.objects.all()
     serializer_class = PlaneSerializer
 
+    class StatsSerializer(serializers.Serializer):
+        count = serializers.IntegerField()
+
+    @action(detail=False, methods=['GET'], url_path='stats')
+    def get_stats(self, request, *args, **kwargs):
+        stats = self.get_queryset().aggregate(
+            count=Count("*")
+        )
+        return Response(self.StatsSerializer(instance=stats).data)
+
 
 class SeatViewSet(
     mixins.CreateModelMixin,
@@ -72,6 +109,22 @@ class SeatViewSet(
 ):
     queryset = Seat.objects.all()
     serializer_class = SeatSerializer
+
+    class StatsSerializer(serializers.Serializer):
+        count = serializers.IntegerField()
+        avg_row = serializers.FloatField(allow_null=True)
+        min_row = serializers.IntegerField(allow_null=True)
+        max_row = serializers.IntegerField(allow_null=True)
+
+    @action(detail=False, methods=['GET'], url_path='stats')
+    def get_stats(self, request, *args, **kwargs):
+        stats = self.get_queryset().aggregate(
+            count=Count("*"),
+            avg_row=Avg("row_number"),
+            min_row=Min("row_number"),
+            max_row=Max("row_number"),
+        )
+        return Response(self.StatsSerializer(instance=stats).data)
 
 
 class TicketViewSet(
@@ -103,32 +156,52 @@ class TicketViewSet(
 
         return qs.filter(client=self.request.user)
 
+    class StatsSerializer(serializers.Serializer):
+        count = serializers.IntegerField()
+
+    @action(detail=False, methods=['GET'], url_path='stats')
+    def get_stats(self, request, *args, **kwargs):
+        stats = self.get_queryset().aggregate(
+            count=Count("*")
+        )
+        return Response(self.StatsSerializer(instance=stats).data)
+
 
 class ClientViewSet(
     mixins.ListModelMixin,
     mixins.UpdateModelMixin,
     GenericViewSet
 ):
-    queryset = User.objects.filter(profile__role=Profile.Role.client)\
-        .select_related('profile')
+    queryset = User.objects.filter(profile__role=Profile.Role.client).select_related('profile')
     serializer_class = ClientSerializer
     pagination_class = pagination.PageNumberPagination
     permission_classes = [IsAuthenticated]
 
-    def get_queryset(self):
-        qs = super().get_queryset()
 
-        if self.request.user.is_superuser:
-            return qs
 
-        if self.request.user.profile.role == Profile.Role.admin:
-            return qs
+    class StatsSerializer(serializers.Serializer):
+        count = serializers.IntegerField()
 
-        return qs.filter(id=self.request.user.id)
+    @action(detail=False, methods=['GET'], url_path='stats')
+    def get_stats(self, request, *args, **kwargs):
+        stats = self.get_queryset().aggregate(
+            count=Count("*")
+        )
+        return Response(self.StatsSerializer(instance=stats).data)
 
 
 class ProfileViewSet(GenericViewSet):
     queryset = User.objects.all()
+
+    class StatsSerializer(serializers.Serializer):
+        count = serializers.IntegerField()
+
+    @action(detail=False, methods=['GET'], url_path='stats')
+    def get_stats(self, request, *args, **kwargs):
+        stats = Profile.objects.aggregate(
+            count=Count("*")
+        )
+        return Response(self.StatsSerializer(instance=stats).data)
 
     @action(detail=False, url_path="me", methods=['GET'])
     def get_me(self, request, *args, **kwargs):

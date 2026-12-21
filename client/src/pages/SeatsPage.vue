@@ -1,9 +1,9 @@
-
 <script setup>
 import { ref, onBeforeMount } from 'vue';
 import axios from 'axios';
 
 const seats = ref([]);
+const statistics = ref({});
 const planes = ref([]);
 const seatToAdd = ref({});
 const seatToEdit = ref({});
@@ -11,6 +11,8 @@ const seatToEdit = ref({});
 async function fetchSeats() {
     const r = await axios.get('/api/seats/');
     seats.value = r.data.results;
+    const stats = await axios.get('/api/seats/stats/');
+    statistics.value = stats.data;
 }
 
 async function fetchPlanes() {
@@ -51,6 +53,15 @@ onBeforeMount(() => {
 <template>
     <div class="container mt-4">
         <h2>Места</h2>
+
+        <div class="alert alert-light border mb-3">
+            <div>Количество мест: {{ statistics.count }}</div>
+            <div v-if="statistics.count > 0">
+                Средний номер ряда: {{ statistics.avg_row?.toFixed(1) }}
+                Минимальный номер ряда: {{ statistics.min_row }}
+                Максимальный номер ряда: {{ statistics.max_row }}
+            </div>
+        </div>
 
         <form @submit.prevent.stop="onSeatAdd">
             <div class="row g-2 mb-3">

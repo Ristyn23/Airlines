@@ -11,8 +11,6 @@ from faker import Faker
 
 
 class Command(BaseCommand):
-    help = "Генерация рейсов"
-
     def handle(self, *args, **options):
         fake = Faker()
 
@@ -60,9 +58,3 @@ class Command(BaseCommand):
             ))
 
         Flight.objects.bulk_create(flights, batch_size=500)
-
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"Создано рейсов: {count}"
-            )
-        )

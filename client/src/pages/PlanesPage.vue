@@ -1,9 +1,9 @@
-
 <script setup>
 import { ref, onBeforeMount } from 'vue';
 import axios from 'axios';
 
 const planes = ref([]);
+const statistics = ref({});
 const planeToAdd = ref({});
 const planeToEdit = ref({});
 
@@ -17,6 +17,8 @@ const selectedImage = ref();
 async function fetchPlanes() {
     const r = await axios.get('/api/planes/');
     planes.value = r.data.results;
+    const stats = await axios.get('/api/planes/stats/');
+    statistics.value = stats.data;
 }
 
 async function onPlaneAdd() {
@@ -100,6 +102,10 @@ onBeforeMount(() => {
 <template>
     <div class="container mt-4">
         <h2>Самолёты</h2>
+
+        <div class="alert alert-light border mb-3">
+            Количество самолётов: {{ statistics.count }}
+        </div>
 
         <form @submit.prevent.stop="onPlaneAdd">
             <div class="row g-2 mb-3">

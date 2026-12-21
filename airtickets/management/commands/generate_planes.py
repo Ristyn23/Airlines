@@ -6,8 +6,6 @@ from airtickets.models import Plane
 
 
 class Command(BaseCommand):
-    help = "Генерация самолётов"
-
     def handle(self, *args, **options):
         models = [
             "Airbus A320",
@@ -30,9 +28,3 @@ class Command(BaseCommand):
             ))
 
         Plane.objects.bulk_create(planes, batch_size=500)
-
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"Создано самолётов: {count}"
-            )
-        )

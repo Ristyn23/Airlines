@@ -3,8 +3,6 @@ from airtickets.models import Plane, Seat
 
 
 class Command(BaseCommand):
-    help = "Генерация мест"
-
     def handle(self, *args, **options):
         planes = Plane.objects.all()
 
@@ -27,9 +25,3 @@ class Command(BaseCommand):
                     ))
 
         Seat.objects.bulk_create(seats, batch_size=500)
-
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"Создано мест: {len(seats)}"
-            )
-        )

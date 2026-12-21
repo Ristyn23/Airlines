@@ -1,4 +1,3 @@
-
 <script setup>
 import { ref, onBeforeMount } from 'vue';
 import axios from 'axios';
@@ -6,6 +5,8 @@ import axios from 'axios';
 const aeroporti = ref([]);
 const aeroportToAdd = ref({});
 const aeroportToEdit = ref({});
+const statistics = ref({});
+const showStatistic = ref(false);
 
 const aeroportPictureRef = ref();
 const aeroportEditPictureRef = ref();
@@ -21,6 +22,9 @@ const aeroportForAlbumAdd = ref(null);
 async function fetchAeroports() {
     const r = await axios.get('/api/aeroports/');
     aeroporti.value = r.data.results;
+
+    const stats = await axios.get('/api/aeroports/stats/');
+    statistics.value = stats.data;
 }
 
 async function onAeroportAdd() {
@@ -164,6 +168,10 @@ onBeforeMount(() => {
 <template>
     <div class="container mt-4">
         <h2>Аэропорты</h2>
+
+        <div class="alert alert-light border mb-3">
+            Количество аэропортов: {{ statistics.count }}
+        </div>
 
         <form @submit.prevent.stop="onAeroportAdd">
             <div class="row g-2 mb-3">

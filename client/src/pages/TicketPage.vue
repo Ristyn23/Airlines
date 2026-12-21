@@ -7,6 +7,7 @@ const profileStore = useProfileStore();
 const selectedClientId = ref('');
 
 const tickets = ref([]);
+const statistics = ref({});
 const clients = ref([]);
 const flights = ref([]);
 const seats = ref([]);
@@ -23,6 +24,8 @@ async function fetchTickets() {
 
     const r = await axios.get('/api/tickets/', { params });
     tickets.value = r.data.results;
+    const stats = await axios.get('/api/tickets/stats/', { params });
+    statistics.value = stats.data;
 }
 
 async function fetchClients() {
@@ -75,6 +78,10 @@ onBeforeMount(() => {
 <template>
     <div class="container mt-4">
         <h2>Билеты</h2>
+
+        <div class="alert alert-light border mb-3">
+            Количество билетов: {{ statistics.count }}
+        </div>
 
         <div v-if="profileStore.isSuperuser" class="mb-3">
             <select

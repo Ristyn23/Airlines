@@ -8,8 +8,6 @@ from faker import Faker
 
 
 class Command(BaseCommand):
-    help = "Генерация клиентов"
-
     def handle(self, *args, **options):
         fake = Faker(["ru_RU"])
 
@@ -45,11 +43,3 @@ class Command(BaseCommand):
                 user=user,
                 role=Profile.Role.client
             ))
-
-        Profile.objects.bulk_create(profiles, batch_size=500)
-
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"Создано клиентов: {count}"
-            )
-        )

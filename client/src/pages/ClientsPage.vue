@@ -1,9 +1,9 @@
-
 <script setup>
 import { onBeforeMount, ref, computed, watch } from 'vue';
 import axios from 'axios';
 
 const clients = ref([]);
+const statistics = ref({});
 
 const page = ref(1);
 const pageItemsCount = ref(10);
@@ -24,6 +24,8 @@ async function fetchClients() {
 
         clients.value = r.data.results;
         totalCount.value = r.data.count;
+        const stats = await axios.get('/api/clients/stats/');
+        statistics.value = stats.data;
     } finally {
         loading.value = false;
     }
@@ -63,7 +65,10 @@ onBeforeMount(() => {
 
 <template>
     <div class="container mt-4">
-        <div v-if="loading">Гружу данные</div>
+
+        <div class="alert alert-light border mb-3">
+            Количество клиентов: {{ statistics.count }}
+        </div>
 
         <table class="table">
             <thead>
@@ -95,35 +100,22 @@ onBeforeMount(() => {
         </table>
 
         <nav aria-label="Page navigation example">
-            <ul class="pagination justify-content-center">
-                <li
-                    class="page-item"
-                    :class="{ disabled: page <= 1 }"
-                    @click="page > 1 && (page -= 1)"
-                >
-                    <a class="page-link" href="#" @click.prevent>Previous</a>
-                </li>
+        <ul class="pagination justify-content-center">
+            <li class="page-item " @click="page -= 1">
+            <a class="page-link" href="#">Previous</a>
+            </li>
 
-                <li
-                    v-for="pageNumber in pagesCount"
-                    :key="pageNumber"
-                    class="page-item"
-                    :class="{ active: page === pageNumber }"
-                    @click="page = pageNumber"
-                >
-                    <a class="page-link" href="#" @click.prevent>
-                        {{ pageNumber }}
-                    </a>
-                </li>
+            <li @click="page = page - 1" class="page-item" v-if="page - 1 > 0"><a class="page-link" >{{ page - 1 }}</a></li>
+            <li  class="page-item" v-if="page > 0"><span href="" class="page-link">{{ page  }}</span></li>
+            <li @click="page = page + 1" class="page-item" v-if="page + 1 < pagesCount"><a class="page-link" >{{ page + 1 }}</a></li>
+            <li @click="page = page + 2" class="page-item" v-if="page + 2 < pagesCount"><a class="page-link" >{{ page + 2 }}</a></li>
+            <li @click="page = page + 3" class="page-item" v-if="page + 3 < pagesCount"><a class="page-link" >{{ page + 3 }}</a></li>
 
-                <li
-                    class="page-item"
-                    :class="{ disabled: page >= pagesCount }"
-                    @click="page < pagesCount && (page += 1)"
-                >
-                    <a class="page-link" href="#" @click.prevent>Next</a>
-                </li>
-            </ul>
+
+            <li class="page-item">
+            <a class="page-link" href="#" @click="page += 1">Next</a>
+            </li>
+        </ul>
         </nav>
 
         <div class="modal fade" id="editClientModal" tabindex="-1">

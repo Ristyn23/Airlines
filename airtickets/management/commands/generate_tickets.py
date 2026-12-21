@@ -13,8 +13,6 @@ from airtickets.models import (
 
 
 class Command(BaseCommand):
-    help = "Генерация билетов"
-
     def handle(self, *args, **options):
         users = list(
             User.objects.filter(profile__role=Profile.Role.client)
@@ -74,8 +72,3 @@ class Command(BaseCommand):
 
         Ticket.objects.bulk_create(tickets, batch_size=500)
 
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"Создано билетов: {count}"
-            )
-        )

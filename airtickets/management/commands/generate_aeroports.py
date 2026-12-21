@@ -7,7 +7,6 @@ from faker import Faker
 
 
 class Command(BaseCommand):
-    help = "Генерация аэропортов"
 
     def handle(self, *args, **options):
         fake = Faker(["ru_RU"])
@@ -25,8 +24,3 @@ class Command(BaseCommand):
 
         Aeroport.objects.bulk_create(aeroports, batch_size=500)
 
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"Создано аэропортов: {count}"
-            )
-        )
