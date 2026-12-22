@@ -101,6 +101,14 @@ function aeroportAddPictureChange() {
     }
 }
 
+async function onAlbumPhotoDelete(image) {
+    await axios.delete(`/api/aeroport_photos/${image.id}/`);
+
+    album.value = album.value.filter(
+        item => item.id !== image.id
+    );
+}
+
 async function onRemoveClick(aeroport) {
     await axios.delete(`/api/aeroports/${aeroport.id}/`);
     await fetchAeroports();
@@ -284,20 +292,20 @@ async function onAlbumAdd() {
                 </div>
 
                 <div class="d-flex gap-2">
-                    <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#aeroportImages" @click="onAeroportImagesClick(item)">
-                        Просмотр альбома
+                    <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#aeroportImages" @click="onAeroportImagesClick(item)" title="Просмотр альбома">
+                        <i class="bi bi-images"></i>
                     </button>
 
-                    <button class="btn btn-warning" @click="onAlbumModelOpen(item)" data-bs-toggle="modal" data-bs-target="#addAlbum">
-                        Добавить фото в альбом
+                    <button class="btn btn-warning" @click="onAlbumModelOpen(item)" data-bs-toggle="modal" data-bs-target="#addAlbum" title="Добавить фото в альбом">
+                        <i class="bi bi-camera"></i>
                     </button>
 
                     <button class="btn btn-success" @click="onAeroportEditClick(item)" data-bs-toggle="modal" data-bs-target="#editAeroportModal">
-                        Редактировать
+                        <i class="bi bi-pencil"></i>
                     </button>
 
                     <button class="btn btn-danger" @click="onRemoveClick(item)">
-                        Удалить
+                        <i class="bi bi-trash-fill"></i>
                     </button>
                 </div>
             </div>
@@ -464,7 +472,13 @@ async function onAlbumAdd() {
                         <div v-else id="carouselAeroport" class="carousel carousel-dark slide" data-bs-ride="carousel">
                             <div class="carousel-inner">
                                 <div class="carousel-item" :class="{ active: index == 0 }" v-for="(image, index) in album" :key="image.id">
-                                    <img :src="image.image" class="carousel-image" />
+                                    <div class="carousel-image-box">
+                                        <img :src="image.image" class="carousel-image" />
+
+                                            <button type="button" class="overlay-btn" @click.stop="onAlbumPhotoDelete(image)">
+                                                ×
+                                            </button>
+                                    </div>
                                 </div>
                             </div>
 
@@ -509,5 +523,33 @@ async function onAlbumAdd() {
     object-fit: contain;
     object-position: center;
     margin: 0 auto;
+}
+.carousel-image-box {
+    position: relative;
+}
+
+.carousel-image-box {
+    position: relative;
+}
+
+.overlay-btn {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    z-index: 10;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background-color: rgba(245, 40, 145, 0.85);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.overlay-btn:hover {
+    background-color: rgba(245, 40, 145, 1);
 }
 </style>

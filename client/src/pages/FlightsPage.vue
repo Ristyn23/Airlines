@@ -218,11 +218,11 @@ onBeforeMount(() => {
 
                 <div class="d-flex gap-2">
                     <button class="btn btn-success" @click="onFlightEditClick(item)" data-bs-toggle="modal" data-bs-target="#editFlightModal">
-                        Редактировать
+                        <i class="bi bi-pencil"></i>
                     </button>
 
                     <button class="btn btn-danger" @click="onRemoveClick(item)">
-                        Удалить
+                        <i class="bi bi-trash-fill"></i>
                     </button>
                 </div>
             </div>
