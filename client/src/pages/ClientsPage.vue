@@ -14,36 +14,16 @@ const clientToEdit = ref({});
 
 async function fetchClients() {
     loading.value = true;
-
-    try {
-        const r = await axios.get('/api/clients/', {
+    let r = await axios.get('/api/clients/', {
             params: {
                 page: page.value,
             }
         });
-
         clients.value = r.data.results;
         totalCount.value = r.data.count;
         const stats = await axios.get('/api/clients/stats/');
         statistics.value = stats.data;
-    } finally {
         loading.value = false;
-    }
-}
-
-async function onClientEditClick(client) {
-    clientToEdit.value = { ...client };
-}
-
-async function onClientUpdate() {
-    await axios.put(`/api/clients/${clientToEdit.value.id}/`, {
-        first_name: clientToEdit.value.first_name,
-        last_name: clientToEdit.value.last_name,
-        username: clientToEdit.value.username,
-        email: clientToEdit.value.email,
-    });
-
-    await fetchClients();
 }
 
 const pagesCount = computed(() => {
@@ -61,6 +41,22 @@ watch(page, () => {
 onBeforeMount(() => {
     fetchClients();
 });
+
+async function onClientEditClick(client) {
+    clientToEdit.value = { ...client };
+}
+
+async function onClientUpdate() {
+    await axios.put(`/api/clients/${clientToEdit.value.id}/`, {
+        first_name: clientToEdit.value.first_name,
+        last_name: clientToEdit.value.last_name,
+        username: clientToEdit.value.username,
+        email: clientToEdit.value.email,
+    });
+
+    await fetchClients();
+}
+
 </script>
 
 <template>

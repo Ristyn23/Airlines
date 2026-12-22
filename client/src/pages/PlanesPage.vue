@@ -1,6 +1,6 @@
 
 <script setup>
-import { ref, onBeforeMount } from 'vue';
+import { ref, onBeforeMount, computed, watch } from 'vue';
 import axios from 'axios';
 
 const planes = ref([]);
@@ -16,19 +16,44 @@ const planeAddImageUrl = ref();
 const planeEditImageUrl = ref();
 const selectedImage = ref();
 
+const page = ref(1);
+const pageItemsCount = ref(10);
+const totalCount = ref(0);
+const loading = ref(false);
+
 async function fetchPlanes() {
-    const params = { ...filters.value };
-    const r = await axios.get('/api/planes/', { params });
+    loading.value = true;
+    const params = {
+        ...filters.value,
+        page: page.value,
+    };
+
+    let r = await axios.get('/api/planes/', { params });
     planes.value = r.data.results;
+    totalCount.value = r.data.count;
+
     const stats = await axios.get('/api/planes/stats/', { params });
     statistics.value = stats.data;
+    loading.value = false;
 }
+
+const pagesCount = computed(() => {
+    return Math.ceil(totalCount.value / pageItemsCount.value);
+});
+
+const planesFiltered = computed(() => {
+    return planes.value;
+});
+
+watch(page, () => {
+    fetchPlanes();
+});
 
 function dropFilters() {
     filters.value = { model: '', board_number: '' };
+    page.value = 1;
     fetchPlanes();
 }
-
 async function onPlaneAdd() {
     const formData = new FormData();
 
@@ -153,7 +178,7 @@ onBeforeMount(() => {
             </div>
         </form>
 
-        <div v-for="item in planes" :key="item.id" class="card mb-2">
+       <div v-for="item in planesFiltered" :key="item.id" class="card mb-2">
             <div class="card-body d-flex justify-content-between align-items-center">
                 <div>
                     <h5 class="mb-1">{{ item.model }}</h5>
@@ -175,6 +200,55 @@ onBeforeMount(() => {
                 </div>
             </div>
         </div>
+
+        <nav aria-label="Page navigation example">
+    <ul class="pagination justify-content-center">
+
+        <li class="page-item disabled" v-if="page <= 1">
+            <a class="page-link" href="#"><<</a>
+        </li>
+        <li class="page-item" @click="page = 1" v-if="page !== 1">
+            <a class="page-link" href="#"><<</a>
+        </li>
+
+        <li class="page-item disabled" v-if="page <= 1">
+            <a class="page-link" href="#"><</a>
+        </li>
+        <li class="page-item" @click="page -= 1" v-if="page !== 1">
+            <a class="page-link" href="#"><</a>
+        </li>
+
+        <li @click="page = page - 1" class="page-item" v-if="page - 1 > 0">
+            <a class="page-link">{{ page - 1 }}</a>
+        </li>
+        <li class="page-item active" v-if="page > 0">
+            <span class="page-link">{{ page }}</span>
+        </li>
+        <li @click="page = page + 1" class="page-item" v-if="page + 1 < pagesCount">
+            <a class="page-link">{{ page + 1 }}</a>
+        </li>
+        <li @click="page = page + 2" class="page-item" v-if="page + 2 < pagesCount">
+            <a class="page-link">{{ page + 2 }}</a>
+        </li>
+
+        <li class="page-item">
+            <a class="page-link" href="#" @click="page += 1" v-if="page !== pagesCount-1">
+                >
+            </a>
+        </li>
+        <li class="page-item disabled" v-if="page === pagesCount-1">
+            <a class="page-link" href="#">></a>
+        </li>
+
+        <li class="page-item">
+            <a class="page-link" href="#" @click="page = pagesCount-1" v-if="page !== pagesCount-1">>></a>
+        </li>
+        <li class="page-item disabled" v-if="page === pagesCount-1">
+            <a class="page-link" href="#">>></a>
+        </li>
+
+    </ul>
+</nav>
 
         <div class="modal fade" id="editPlaneModal" tabindex="-1">
             <div class="modal-dialog">

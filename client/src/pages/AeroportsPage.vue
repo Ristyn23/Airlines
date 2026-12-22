@@ -1,6 +1,6 @@
 
 <script setup>
-import { ref, onBeforeMount } from 'vue';
+import { ref, computed, watch, onBeforeMount } from 'vue';
 import axios from 'axios';
 
 const aeroporti = ref([]);
@@ -24,16 +24,43 @@ const albumAddPictureRef = ref();
 const albumAddImageUrl = ref();
 const aeroportForAlbumAdd = ref(null);
 
+const page = ref(1);
+const pageItemsCount = ref(10);
+const totalCount = ref(0);
+
 async function fetchAeroports() {
-    const params = { ...filters.value };
+    const params = {
+        ...filters.value,
+        page: page.value,
+    };
+
     const r = await axios.get('/api/aeroports/', { params });
     aeroporti.value = r.data.results;
+    totalCount.value = r.data.count;
+
     const stats = await axios.get('/api/aeroports/stats/', { params });
     statistics.value = stats.data;
 }
 
+const pagesCount = computed(() => {
+    return Math.ceil(totalCount.value / pageItemsCount.value);
+});
+
+const aeroportiFiltered = computed(() => {
+    return aeroporti.value;
+});
+
+watch(page, () => {
+    fetchAeroports();
+});
+
+onBeforeMount(() => {
+    fetchAeroports();
+});
+
 function dropFilters() {
     filters.value = { name: '', city: '', country: '', iata_code: '' };
+    page.value = 1;
     fetchAeroports();
 }
 
@@ -180,9 +207,6 @@ async function onAlbumAdd() {
     albumAddPictureRef.value.value = '';
 }
 
-onBeforeMount(() => {
-    fetchAeroports();
-});
 </script>
 
 <template>
@@ -343,6 +367,50 @@ onBeforeMount(() => {
                 </div>
             </div>
         </div>
+
+        <nav aria-label="Page navigation example">
+        <ul class="pagination justify-content-center">
+
+            <li class="page-item disabled" v-if="page <= 1">
+            <a class="page-link" href="#"><<</a>
+            </li>
+            <li class="page-item " @click="page = 1" v-if="page !== 1">
+            <a class="page-link" href="#"><<</a>
+            </li>
+            
+            <li class="page-item disabled" v-if="page <= 1">
+            <a class="page-link" href="#"><</a>
+            </li>
+            <li class="page-item " @click="page -= 1" v-if="page !== 1">
+            <a class="page-link" href="#"><</a>
+            </li>
+
+            <li @click="page = page - 1" class="page-item" v-if="page - 1 > 0"><a class="page-link" >{{ page - 1 }}</a></li>
+            <li  class="page-item active" v-if="page > 0"><span href="" class="page-link">{{ page }}</span></li>
+            <li @click="page = page + 1" class="page-item" v-if="page + 1 < pagesCount"><a class="page-link" >{{ page + 1 }}</a></li>
+            <li @click="page = page + 2" class="page-item" v-if="page + 2 < pagesCount"><a class="page-link" >{{ page + 2 }}</a></li>
+
+
+
+            <li class="page-item">
+            <a class="page-link" href="#" @click="page += 1" v-if="page !== pagesCount-1">
+                >
+            </a>
+            </li>
+            <li class="page-item disabled" v-if="page === pagesCount-1">
+            <a class="page-link" href="#">></a>
+            </li>
+
+            <li class="page-item">
+            <a class="page-link" href="#" @click="page = pagesCount-1" v-if="page !== pagesCount-1">>></a>
+            </li>
+            <li class="page-item disabled" v-if="page === pagesCount-1">
+            <a class="page-link" href="#">>></a>
+            </li>
+
+            
+        </ul>
+        </nav>
 
         <div class="modal fade" id="addAlbum" tabindex="-1">
             <div class="modal-dialog modal-dialog-centered">
