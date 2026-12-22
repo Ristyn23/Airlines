@@ -101,24 +101,45 @@ onBeforeMount(() => {
 
         <nav aria-label="Page navigation example">
         <ul class="pagination justify-content-center">
-            <li class="page-item disabled " @click="page -= 1" v-if="page === 0">
-            <a class="page-link" href="#">Previous</a>
-            </li>
 
-            <li class="page-item " @click="page -= 1" v-if="page !== 0">
-            <a class="page-link" href="#">Previous</a>
+            <li class="page-item disabled" v-if="page <= 1">
+            <a class="page-link" href="#"><<</a>
+            </li>
+            <li class="page-item " @click="page = 1" v-if="page !== 1">
+            <a class="page-link" href="#"><<</a>
+            </li>
+            
+            <li class="page-item disabled" v-if="page <= 1">
+            <a class="page-link" href="#"><</a>
+            </li>
+            <li class="page-item " @click="page -= 1" v-if="page !== 1">
+            <a class="page-link" href="#"><</a>
             </li>
 
             <li @click="page = page - 1" class="page-item" v-if="page - 1 > 0"><a class="page-link" >{{ page - 1 }}</a></li>
-            <li  class="page-item active" v-if="page > 0"><span href="" class="page-link">{{ page  }}</span></li>
+            <li  class="page-item active" v-if="page > 0"><span href="" class="page-link">{{ page }}</span></li>
             <li @click="page = page + 1" class="page-item" v-if="page + 1 < pagesCount"><a class="page-link" >{{ page + 1 }}</a></li>
             <li @click="page = page + 2" class="page-item" v-if="page + 2 < pagesCount"><a class="page-link" >{{ page + 2 }}</a></li>
 
 
 
             <li class="page-item">
-            <a class="page-link" href="#" @click="page += 1">Next</a>
+            <a class="page-link" href="#" @click="page += 1" v-if="page !== pagesCount-1">
+                >
+            </a>
             </li>
+            <li class="page-item disabled" v-if="page === pagesCount-1">
+            <a class="page-link" href="#">></a>
+            </li>
+
+            <li class="page-item">
+            <a class="page-link" href="#" @click="page = pagesCount-1" v-if="page !== pagesCount-1">>></a>
+            </li>
+            <li class="page-item disabled" v-if="page === pagesCount-1">
+            <a class="page-link" href="#">>></a>
+            </li>
+
+            
         </ul>
         </nav>
 
