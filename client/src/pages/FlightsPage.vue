@@ -3,6 +3,10 @@
 import { onBeforeMount, ref, computed, watch } from 'vue';
 import axios from 'axios';
 
+import useProfileStore from '@/stores/profileStore';
+
+const profileStore = useProfileStore();
+
 const flights = ref([]);
 const statistics = ref({});
 const filters = ref({ number: '', depature_aeroport: '', arrival_aeroport: '', plane: '', depature_date: '', arrival_date: '', depature_time: '', arrival_time: '', price: '' });
@@ -117,7 +121,7 @@ onBeforeMount(() => {
             <div class="col-auto"><button type="button" class="btn btn-secondary h-100" @click="dropFilters">Сбросить фильтры</button></div>
         </div>
 
-        <form @submit.prevent.stop="onFlightAdd">
+        <form v-if="profileStore.isSuperuser" @submit.prevent.stop="onFlightAdd">
             <div class="row g-2 mb-2">
                 <div class="col">
                     <div class="form-floating">
@@ -216,8 +220,8 @@ onBeforeMount(() => {
                     <div>Стоимость: {{ item.price }}</div>
                 </div>
 
-                <div class="d-flex gap-2">
-                    <button class="btn btn-success" @click="onFlightEditClick(item)" data-bs-toggle="modal" data-bs-target="#editFlightModal">
+                <div v-if="profileStore.isSuperuser" class="d-flex gap-2">
+                    <button  class="btn btn-success" @click="onFlightEditClick(item)" data-bs-toggle="modal" data-bs-target="#editFlightModal">
                         <i class="bi bi-pencil"></i>
                     </button>
 

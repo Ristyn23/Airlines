@@ -39,9 +39,9 @@ async function onLoginButtonClick() {
                         <router-link class="nav-link" to="/clients">Клиенты</router-link>
                     </li>
                     <li class="nav-item">
-                        <router-link class="nav-link" to="/planes">Самолёты</router-link>
+                        <router-link class="nav-link" to="/planes" v-if="profileStore.isSuperuser">Самолёты</router-link>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" v-if="profileStore.isSuperuser">
                         <router-link class="nav-link" to="/seats">Места</router-link>
                     </li>
                     <li class="nav-item">

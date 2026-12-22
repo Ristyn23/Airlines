@@ -262,15 +262,27 @@ class TicketViewSet(
         return Response(self.StatsSerializer(instance=stats).data)
 
 
+
 class ClientViewSet(
     mixins.ListModelMixin,
     mixins.UpdateModelMixin,
     GenericViewSet
 ):
-    queryset = User.objects.filter(profile__role=Profile.Role.client).select_related('profile')
+    queryset = User.objects.filter(
+        profile__role=Profile.Role.client
+    ).select_related('profile')
+
     serializer_class = ClientSerializer
     pagination_class = pagination.PageNumberPagination
     permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+
+        if self.request.user.is_superuser:
+            return qs
+
+        return qs.filter(id=self.request.user.id)
 
     class StatsSerializer(serializers.Serializer):
         count = serializers.IntegerField()
@@ -281,6 +293,7 @@ class ClientViewSet(
             count=Count("*")
         )
         return Response(self.StatsSerializer(instance=stats).data)
+
 
 
 class ProfileViewSet(GenericViewSet):

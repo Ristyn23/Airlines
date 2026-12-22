@@ -1,6 +1,10 @@
 <script setup>
 import { onBeforeMount, ref, computed, watch } from 'vue';
 import axios from 'axios';
+import useProfileStore from '@/stores/profileStore';
+
+const profileStore = useProfileStore();
+
 
 const clients = ref([]);
 const statistics = ref({});
@@ -62,7 +66,7 @@ async function onClientUpdate() {
 <template>
     <div class="container mt-4">
 
-        <div class="alert alert-light border mb-3">
+        <div class="alert alert-light border mb-3" v-if="profileStore.isSuperuser">
             Количество клиентов: {{ statistics.count }}
         </div>
 

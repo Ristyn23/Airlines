@@ -2,6 +2,9 @@
 <script setup>
 import { ref, computed, watch, onBeforeMount } from 'vue';
 import axios from 'axios';
+import useProfileStore from '@/stores/profileStore';
+
+const profileStore = useProfileStore();
 
 const aeroporti = ref([]);
 const aeroportToAdd = ref({});
@@ -233,7 +236,7 @@ async function onAlbumAdd() {
             <div class="col-auto"><button type="button" class="btn btn-secondary h-100" @click="dropFilters">Сбросить фильтры</button></div>
         </div>
 
-        <form @submit.prevent.stop="onAeroportAdd">
+        <form v-if="profileStore.isSuperuser" @submit.prevent.stop="onAeroportAdd">
             <div class="row g-2 mb-3">
                 <div class="col">
                     <div class="form-floating">
@@ -296,15 +299,15 @@ async function onAlbumAdd() {
                         <i class="bi bi-images"></i>
                     </button>
 
-                    <button class="btn btn-warning" @click="onAlbumModelOpen(item)" data-bs-toggle="modal" data-bs-target="#addAlbum" title="Добавить фото в альбом">
+                    <button v-if="profileStore.isSuperuser" class="btn btn-warning" @click="onAlbumModelOpen(item)" data-bs-toggle="modal" data-bs-target="#addAlbum" title="Добавить фото в альбом">
                         <i class="bi bi-camera"></i>
                     </button>
 
-                    <button class="btn btn-success" @click="onAeroportEditClick(item)" data-bs-toggle="modal" data-bs-target="#editAeroportModal">
+                    <button v-if="profileStore.isSuperuser" class="btn btn-success" @click="onAeroportEditClick(item)" data-bs-toggle="modal" data-bs-target="#editAeroportModal">
                         <i class="bi bi-pencil"></i>
                     </button>
 
-                    <button class="btn btn-danger" @click="onRemoveClick(item)">
+                    <button v-if="profileStore.isSuperuser" class="btn btn-danger" @click="onRemoveClick(item)">
                         <i class="bi bi-trash-fill"></i>
                     </button>
                 </div>
