@@ -82,13 +82,8 @@ async function onClientUpdate() {
                     <td>{{ client.last_name }} {{ client.first_name }}</td>
                     <td>{{ client.username }}</td>
                     <td>
-                        <button
-                            class="btn btn-success"
-                            @click="onClientEditClick(client)"
-                            data-bs-toggle="modal"
-                            data-bs-target="#editClientModal"
-                        >
-                            Редактировать
+                        <button class="btn btn-success" @click="onClientEditClick(client) "data-bs-toggle="modal" data-bs-target="#editClientModal">
+                            <i class="bi bi-pencil"></i>
                         </button>
                     </td>
                 </tr>
