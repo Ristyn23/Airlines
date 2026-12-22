@@ -58,6 +58,7 @@ class TicketSerializer(serializers.ModelSerializer):
     flight_instance = FlightSerializer(source='flight', read_only=True)
     seat_instance = SeatSerializer(source='seat', read_only=True)
 
+
     def create(self, validated_data):
         validated_data['client'] = self.context['request'].user
         return super().create(validated_data)

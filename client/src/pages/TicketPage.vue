@@ -145,79 +145,22 @@ onBeforeMount(() => {
             <div class="card-body d-flex justify-content-between align-items-center">
                 <div>
                     <h5 class="mb-1">Билет №{{ item.id }}</h5>
-                    <div>Клиент: {{ item.client_instance.username }}</div>
-                    <div>
-                        <div>
-                            Рейс: {{ item.flight_instance.departure_airport.city }}
-                            -> {{ item.flight_instance.arrival_airport.city }}
-                        </div>
-                    </div>
-                    <div>Место: {{ item.seat_instance.row_number }}{{ item.seat_instance.seat_letter }}</div>
+                    <div>Номер рейса: <strong>{{ item.flight_instance.number }}</strong></div>
+                    <div><h6>Рейс: {{ item.flight_instance.departure_airport.city }}-> {{ item.flight_instance.arrival_airport.city }}</h6></div>
+                    <div> Клиент: {{ item.client_instance.username }}</div>
+                    <div><h5>Имя: {{ item.client_instance.first_name }} {{ item.client_instance.last_name }}</h5></div>
+                    <div>Место: <strong>{{ item.seat_instance.row_number }}{{ item.seat_instance.seat_letter }}</strong></div>
+                    <div>Дата рейса: {{ item.flight_instance.depature_date }}</div>
+                    <div>Время вылета UTC+8: {{ item.flight_instance.depature_time }}</div>
+                    <div>Дата прилёта: {{ item.flight_instance.arrival_date }}</div>
+                    <div>Время прилёта UTC+8: {{ item.flight_instance.arrival_time }}</div>
+
                     <div>Цена: {{ item.flight_instance.price }}</div>
-                    <div>Дата покупки: {{ item.purchase_date }}</div>
-                </div>
 
-                <div class="d-flex gap-2">
-                    <button class="btn btn-success" @click="onTicketEditClick(item)" data-bs-toggle="modal" data-bs-target="#editTicketModal">
-                        Редактировать
-                    </button>
-
-                    <button class="btn btn-danger" @click="onRemoveClick(item)">
-                        Удалить
-                    </button>
                 </div>
             </div>
         </div>
 
-        <div class="modal fade" id="editTicketModal" tabindex="-1">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h1 class="modal-title fs-5">
-                            Редактировать билет
-                        </h1>
-
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-
-                    <div class="modal-body">
-                        <div class="row g-2">
-                            <div class="col-12">
-                                <div class="form-floating">
-                                    <select class="form-select" v-model="ticketToEdit.flight">
-                                        <option :value="item.id" v-for="item in flights" :key="item.id">
-                                            {{ item.number }}
-                                        </option>
-                                    </select>
-                                    <label>Рейс</label>
-                                </div>
-                            </div>
-
-                            <div class="col-12">
-                                <div class="form-floating">
-                                    <select class="form-select" v-model="ticketToEdit.seat">
-                                        <option :value="item.id" v-for="item in seats" :key="item.id">
-                                            {{ item.row_number }}{{ item.seat_letter }}
-                                        </option>
-                                    </select>
-                                    <label>Место</label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                            Закрыть
-                        </button>
-
-                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal" @click="onUpdateTicket">
-                            Сохранить
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 </template>
 
