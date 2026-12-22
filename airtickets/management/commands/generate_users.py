@@ -1,45 +1,33 @@
 
-from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
+from faker import Faker
+from tqdm import tqdm
+from transliterate import translit
+import re
 
 from airtickets.models import Profile
-from faker import Faker
 
 
 class Command(BaseCommand):
     def handle(self, *args, **options):
-        fake = Faker(["ru_RU"])
+        fake = Faker(['ru_RU'])
 
-        count = max(
-            0,
-            1000 - User.objects.filter(
-                profile__role=Profile.Role.client
-            ).count()
-        )
+        for index in tqdm(list(range(1000))):
+            fio = fake.name()
+            fio_translited = translit(fio, 'ru', reversed=True).lower()
+            fio_translited = re.sub("['-]", '', fio_translited)
+            fio_translited = fio_translited.replace(' ', '_')
 
-        start = User.objects.count()
-        users = []
+            username = f'client_{fio_translited}_{index}'
 
-        for index in range(count):
-            users.append(User(
-                username=f"client_{start + index}",
+            user = User.objects.create_user(
+                username=username,
+                email=f'{username}@yandex.ru',
                 first_name=fake.first_name(),
                 last_name=fake.last_name(),
-                email=fake.email(),
-                password=make_password("test12345"),
-                is_active=True
-            ))
+                password='123'
+            )
 
-        created_users = User.objects.bulk_create(
-            users,
-            batch_size=500
-        )
-
-        profiles = []
-
-        for user in created_users:
-            profiles.append(Profile(
-                user=user,
-                role=Profile.Role.client
-            ))
+            user.profile.role = Profile.Role.client
+            user.profile.save()

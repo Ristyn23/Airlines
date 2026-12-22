@@ -8,23 +8,22 @@ from airtickets.models import Plane
 class Command(BaseCommand):
     def handle(self, *args, **options):
         models = [
-            "Airbus A320",
-            "Airbus A321",
-            "Airbus A330",
-            "Boeing 737",
-            "Boeing 747",
-            "Boeing 777",
-            "Boeing 787",
-            "Sukhoi Superjet 100"
+            'Airbus A320',
+            'Airbus A321',
+            'Airbus A330',
+            'Boeing 737',
+            'Boeing 747',
+            'Boeing 777',
+            'Boeing 787',
+            'Sukhoi Superjet 100'
         ]
 
-        count = max(0, 1000 - Plane.objects.count())
         planes = []
 
-        for _ in range(count):
+        for _ in range(1000):
             planes.append(Plane(
                 model=random.choice(models),
-                board_number=f"RA-{random.randint(10000, 99999)}"
+                board_number=f'RA-{random.randint(10000, 99999)}'
             ))
 
         Plane.objects.bulk_create(planes, batch_size=500)

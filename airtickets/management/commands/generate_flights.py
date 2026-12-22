@@ -1,36 +1,24 @@
 
 import random
-from datetime import timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal
 
 from django.core.management.base import BaseCommand
 from django.utils import timezone
-
 from airtickets.models import Aeroport, Plane, Flight
 from faker import Faker
 
 
 class Command(BaseCommand):
     def handle(self, *args, **options):
-        fake = Faker()
+        fake = Faker(['ru_RU'])
 
         aeroports = list(Aeroport.objects.all())
         planes = list(Plane.objects.all())
-
-        if len(aeroports) < 2 or not planes:
-            self.stdout.write(
-                self.style.ERROR(
-                    "Сначала создайте аэропорты и самолёты."
-                )
-            )
-            return
-
-        count = max(0, 1000 - Flight.objects.count())
         flights = []
-
         today = timezone.localdate()
 
-        for _ in range(count):
+        for _ in range(1000):
             departure = random.choice(aeroports)
             arrival = random.choice(aeroports)
 
@@ -40,17 +28,24 @@ class Command(BaseCommand):
             departure_date = today + timedelta(
                 days=random.randint(1, 365)
             )
+            departure_time = fake.time_object()
 
-            arrival_date = departure_date + timedelta(
-                days=random.randint(0, 1)
+            departure_datetime = datetime.combine(
+                departure_date,
+                departure_time
+            )
+
+            arrival_datetime = departure_datetime + timedelta(
+                hours=random.randint(1, 16),
+                minutes=random.choice([0, 15, 30, 45])
             )
 
             flights.append(Flight(
                 number=f"{random.choice(['SU', 'S7', 'DP', 'U6', 'FV'])}{random.randint(100, 9999)}",
                 depature_date=departure_date,
-                depature_time=fake.time_object(),
-                arrival_date=arrival_date,
-                arrival_time=fake.time_object(),
+                depature_time=departure_time,
+                arrival_date=arrival_datetime.date(),
+                arrival_time=arrival_datetime.time(),
                 depature_aeroport=departure,
                 arrival_aeroport=arrival,
                 plane=random.choice(planes),

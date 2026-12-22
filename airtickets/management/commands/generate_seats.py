@@ -1,3 +1,4 @@
+
 from django.core.management.base import BaseCommand
 from airtickets.models import Plane, Seat
 
@@ -5,18 +6,11 @@ from airtickets.models import Plane, Seat
 class Command(BaseCommand):
     def handle(self, *args, **options):
         planes = Plane.objects.all()
-
-        if not planes:
-            self.stdout.write(
-                self.style.ERROR("Сначала создайте самолёты.")
-            )
-            return
-
-        letters = ["A", "B", "C", "D", "E", "F"]
+        letters = ['A', 'B', 'C', 'D', 'E']
         seats = []
 
         for plane in planes:
-            for row in range(1, 101):
+            for row in range(1, 21):
                 for letter in letters:
                     seats.append(Seat(
                         plane=plane,
