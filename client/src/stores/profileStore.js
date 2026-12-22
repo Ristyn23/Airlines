@@ -1,32 +1,36 @@
 import { defineStore } from "pinia";
-import {ref, onBeforeMount} from 'vue';
+import { ref, onBeforeMount } from "vue";
 import axios from 'axios';
 import Cookies from "js-cookie";
+axios.defaults.xsrfCookieName = 'csrftoken';
+axios.defaults.xsrfHeaderName = 'X-CSRFToken';
 
 const useProfileStore = defineStore('profileStore', () => {
-
     const isAuthenticated = ref(false);
     const userName = ref(null);
-    const isSuperuser = ref(false);
+    const role = ref(null);
+    const totpActivated = ref(false);
 
-    async function fetchMe() {
-        const r = await axios.get("/api/profile/me/");
+    async function fetchMe(){
+        const r = await axios.get('/api/profile/me');
         axios.defaults.headers.common['X-CSRFToken'] = Cookies.get("csrftoken");
+        console.log(r.data);
         isAuthenticated.value = r.data.is_authenticated;
         userName.value = r.data.is_authenticated ? r.data.username : null;
-        isSuperuser.value = r.data.is_authenticated ? r.data.is_superuser : false;
+        role.value = r.data.is_authenticated ? r.data.role : null;
+        totpActivated.value = r.data.totp_activated;
     }
 
-    async function login(username, password) {
+    async function login(username, password){
         const r = await axios.post('/api/profile/login/', {
             username: username,
             password: password,
         })
-        fetchMe();
+        await fetchMe();
     }
 
     async function logout() {
-        await axios.post("/api/profile/logout/")
+        await axios.post('/api/profile/logout/')
         fetchMe();
     }
 
@@ -37,12 +41,12 @@ const useProfileStore = defineStore('profileStore', () => {
     return {
         isAuthenticated,
         userName,
-        isSuperuser,
-
         fetchMe,
         login,
         logout,
+        role,
+        totpActivated
     }
 })
 
-export default useProfileStore;
+export default useProfileStore
