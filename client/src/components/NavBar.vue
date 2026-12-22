@@ -1,17 +1,18 @@
-
 <script setup>
 import useProfileStore from '@/stores/profileStore';
 import { storeToRefs } from 'pinia';
 
 const profileStore = useProfileStore();
+
 const {
     isAuthenticated,
     userName
-} = storeToRefs(profileStore)
+} = storeToRefs(profileStore);
 
 async function onLogoutButtonClick() {
     profileStore.logout();
 }
+
 async function onLoginButtonClick() {
     window.location.href = '/login';
 }
@@ -25,72 +26,127 @@ async function onLoginButtonClick() {
                 Авиабилеты
             </a>
 
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav"
+                aria-controls="navbarNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation"
+            >
                 <span class="navbar-toggler-icon"></span>
             </button>
 
-            <div class="collapse navbar-collapse w-100 justify-content-between" id="navbarNav">
+            <div
+                class="collapse navbar-collapse w-100 justify-content-between"
+                id="navbarNav"
+            >
                 <ul class="navbar-nav">
                     <li class="nav-item">
-                        <router-link class="nav-link" to="/">Home</router-link>
+                        <router-link class="nav-link" to="/">
+                            Home
+                        </router-link>
                     </li>
+
                     <li class="nav-item">
-                        <router-link class="nav-link" to="/clients">Клиенты</router-link>
+                        <router-link class="nav-link" to="/clients">
+                            Клиенты
+                        </router-link>
                     </li>
+
                     <li class="nav-item">
-                        <router-link class="nav-link" to="/planes" v-if="profileStore.isSuperuser">Самолёты</router-link>
+                        <router-link
+                            class="nav-link"
+                            to="/planes"
+                            v-if="profileStore.isSuperuser"
+                        >
+                            Самолёты
+                        </router-link>
                     </li>
-                    <li class="nav-item" v-if="profileStore.isSuperuser">
-                        <router-link class="nav-link" to="/seats">Места</router-link>
+
+                    <li
+                        class="nav-item"
+                        v-if="profileStore.isSuperuser"
+                    >
+                        <router-link class="nav-link" to="/seats">
+                            Места
+                        </router-link>
                     </li>
+
                     <li class="nav-item">
-                        <router-link class="nav-link" to="/tickets">Билеты</router-link>
+                        <router-link class="nav-link" to="/tickets">
+                            Билеты
+                        </router-link>
                     </li>
+
                     <li class="nav-item">
-                        <router-link class="nav-link" to="/flights">Рейсы</router-link>
+                        <router-link class="nav-link" to="/flights">
+                            Рейсы
+                        </router-link>
                     </li>
+
                     <li class="nav-item">
-                        <router-link class="nav-link" to="/aeroports">Аэропорты</router-link>
+                        <router-link class="nav-link" to="/aeroports">
+                            Аэропорты
+                        </router-link>
+                    </li>
+
+                    <li
+                        class="nav-item"
+                        v-if="isAuthenticated"
+                    >
+                        <router-link class="nav-link" to="/totp">
+                            TOTP
+                        </router-link>
                     </li>
                 </ul>
-
-                <!-- <div v-if="isAuthenticated" role="search">
-                        Авторизован: {{ userName }}
-                    <button v-if="isAuthenticated" class="btn btn-outline-success" @click="onLogoutButtonClick">
-                        Выйти
-                    </button>
-                </div>
-                <div v-if="!isAuthenticated"role="search">
-
-                    <button class="btn btn-outline-success" @click="onLoginButtonClick">
-                        Войти
-                    </button>
-                </div> -->
 
                 <ul class="navbar-nav">
                     <li class="nav-item dropdown">
-                        <a v-if="isAuthenticated">Авторизован:</a>
-                        <a class="nav-link-dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                             {{ userName }}
+                        <a v-if="isAuthenticated">
+                            Авторизован:
                         </a>
+
+                        <a
+                            class="nav-link-dropdown-toggle"
+                            href="#"
+                            role="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                        >
+                            {{ userName }}
+                        </a>
+
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/admin">Админка</a></li>
+                            <li>
+                                <a class="dropdown-item" href="/admin">
+                                    Админка
+                                </a>
+                            </li>
                         </ul>
                     </li>
+
                     <li class="nav-item">
                         <div>
-                            <button v-if="isAuthenticated" class="btn btn-outline-success" @click="onLogoutButtonClick">
+                            <button
+                                v-if="isAuthenticated"
+                                class="btn btn-outline-success"
+                                @click="onLogoutButtonClick"
+                            >
                                 Выход
                             </button>
-                            <button v-if="!isAuthenticated" class="btn btn-outline-success" @click="onLoginButtonClick">
+
+                            <button
+                                v-if="!isAuthenticated"
+                                class="btn btn-outline-success"
+                                @click="onLoginButtonClick"
+                            >
                                 Войти
                             </button>
                         </div>
-                        
                     </li>
                 </ul>
-
             </div>
         </div>
     </nav>

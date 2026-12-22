@@ -1,4 +1,3 @@
-
 from rest_framework.viewsets import GenericViewSet
 from rest_framework import mixins
 from rest_framework.decorators import action
@@ -11,10 +10,22 @@ from django.contrib.auth import login as django_login
 from django.contrib.auth import authenticate
 from django.db.models import Count, Avg, Min, Max
 
-from airtickets.models import Aeroport, AeroportPhoto, Flight, Plane, Seat, Ticket, Profile
-from airtickets.serializers import AeroportSerializer, AeroportPhotoSerializer, FlightSerializer, PlaneSerializer, SeatSerializer, TicketSerializer, ClientSerializer
+from airtickets.models import (
+    Aeroport, AeroportPhoto, Flight, Plane,
+    Seat, Ticket, Profile
+)
+from airtickets.serializers import (
+    AeroportSerializer, AeroportPhotoSerializer,
+    FlightSerializer, PlaneSerializer, SeatSerializer,
+    TicketSerializer, ClientSerializer
+)
+from airtickets.permissions import TotpRequired
 
 from rest_framework.permissions import IsAuthenticated
+
+import pyotp
+from datetime import timedelta
+from django.utils import timezone
 
 
 class AeroportViewSet(
@@ -81,7 +92,12 @@ class FlightViewSet(
     serializer_class = FlightSerializer
 
     def get_queryset(self):
-        qs = super().get_queryset().select_related('depature_aeroport', 'arrival_aeroport', 'plane')
+        qs = super().get_queryset().select_related(
+            'depature_aeroport',
+            'arrival_aeroport',
+            'plane'
+        )
+
         number = self.request.query_params.get('number')
         depature_aeroport = self.request.query_params.get('depature_aeroport')
         arrival_aeroport = self.request.query_params.get('arrival_aeroport')
@@ -218,6 +234,15 @@ class TicketViewSet(
     serializer_class = TicketSerializer
     permission_classes = [IsAuthenticated]
 
+    def get_permissions(self):
+        # Покупка билета и его отмена требуют повторного подтверждения через TOTP.
+        if self.action in ('create', 'destroy'):
+            permission_classes = [IsAuthenticated, TotpRequired]
+        else:
+            permission_classes = self.permission_classes
+
+        return [permission() for permission in permission_classes]
+
     def get_queryset(self):
         qs = super().get_queryset().select_related(
             'client',
@@ -262,7 +287,6 @@ class TicketViewSet(
         return Response(self.StatsSerializer(instance=stats).data)
 
 
-
 class ClientViewSet(
     mixins.ListModelMixin,
     mixins.UpdateModelMixin,
@@ -295,7 +319,6 @@ class ClientViewSet(
         return Response(self.StatsSerializer(instance=stats).data)
 
 
-
 class ProfileViewSet(GenericViewSet):
     queryset = User.objects.all()
 
@@ -312,10 +335,24 @@ class ProfileViewSet(GenericViewSet):
     @action(detail=False, url_path="me", methods=['GET'])
     def get_me(self, request, *args, **kwargs):
         data = {
-            'is_authenticated': self.request.user.is_authenticated
+            'is_authenticated': self.request.user.is_authenticated,
+            'totp_activated': False,
         }
 
         if self.request.user.is_authenticated:
+            # Состояние TOTP хранится в сессии и действительно 30 секунд.
+            totp_activated = self.request.session.get('totp_activated', False)
+            totp_timeout = self.request.session.get('totp_timeout')
+
+            if totp_activated and totp_timeout:
+                if timezone.now().timestamp() < float(totp_timeout):
+                    data['totp_activated'] = True
+                else:
+                    self.request.session['totp_activated'] = False
+                    self.request.session.pop('totp_timeout', None)
+            elif totp_activated:
+                self.request.session['totp_activated'] = False
+
             data.update({
                 "username": self.request.user.username,
                 "id": self.request.user.id,
@@ -325,10 +362,69 @@ class ProfileViewSet(GenericViewSet):
 
         return Response(data=data)
 
+    @action(
+        detail=False,
+        url_path='refresh-totp',
+        methods=['POST'],
+        permission_classes=[IsAuthenticated],
+    )
+    def refresh_totp(self, request, *args, **kwargs):
+        # Для каждого пользователя создаётся собственный секретный ключ.
+        random_str = pyotp.random_base32()
+        totp = pyotp.TOTP(random_str)
+
+        profile = request.user.profile
+        profile.totp_key = random_str
+        profile.save(update_fields=['totp_key'])
+
+        request.session['totp_activated'] = False
+        request.session.pop('totp_timeout', None)
+
+        url = totp.provisioning_uri(
+            name=request.user.username,
+            issuer_name='Airlines',
+        )
+
+        return Response({'url': url})
+
+    @action(
+        detail=False,
+        url_path='validate-totp',
+        methods=['POST'],
+        permission_classes=[IsAuthenticated],
+    )
+    def validate_totp(self, request, *args, **kwargs):
+        class InnerSerializer(serializers.Serializer):
+            key = serializers.CharField()
+
+        serializer = InnerSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        totp_key = request.user.profile.totp_key
+
+        if not totp_key:
+            return Response({'status': 'not_configured'}, status=400)
+
+        totp = pyotp.TOTP(totp_key)
+
+        if totp.verify(serializer.validated_data['key']):
+            request.session['totp_activated'] = True
+
+            # Сохраняем timestamp, чтобы Django JSON-сессия могла его сериализовать.
+            request.session['totp_timeout'] = (
+                timezone.now() + timedelta(seconds=30)
+            ).timestamp()
+
+            return Response({'status': 'ok'})
+
+        request.session['totp_activated'] = False
+        request.session.pop('totp_timeout', None)
+
+        return Response({'status': 'resticted'})
+
     @action(detail=False, url_path="logout", methods=['POST'])
     def logout(self, *args, **kwargs):
         django_logout(self.request)
-
         return Response()
 
     @action(detail=False, url_path="login", methods=['POST'])
@@ -340,6 +436,7 @@ class ProfileViewSet(GenericViewSet):
         status_code = 403
 
         user = authenticate(username=username, password=password)
+
         if user:
             success = True
             status_code = 200
@@ -353,6 +450,7 @@ class ProfileViewSet(GenericViewSet):
     def register(self, *args, **kwargs):
         username = self.request.data['username']
         password = self.request.data['password']
+
         User.objects.create_user(
             username=username,
             password=password,
